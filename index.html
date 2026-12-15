@@ -720,8 +720,11 @@ function gToken(prompt,hint){
   }));
 }
 function setTok(r){sy.at=r.access_token;sy.exp=Date.now()/1000+Number(r.expires_in||3600);saveSync()}
+let tokInteractive=false;
 async function ensureToken(){
   if(sy.at&&sy.exp-Date.now()/1000>60)return;
+  // Chrome blocks Google's sign-in popup unless it follows a tap, so only open it from a tap
+  if(!tokInteractive){const e=new Error("need tap");e.auth=true;throw e}
   setTok(await gToken("",sy.email));
 }
 async function gd(url,opt,retried){
@@ -804,7 +807,7 @@ async function syncOnce(){
 async function syncNow(manual){
   if(!syOn()||syncing)return;
   if(!navigator.onLine){setSt("غير متصل — هتتزامن أول ما النت يرجع");return}
-  syncing=true;setSt("جاري المزامنة...");
+  syncing=true;tokInteractive=!!manual;setSt("جاري المزامنة...");
   try{
     let res="retry";for(let i=0;i<3&&res==="retry";i++)res=await syncOnce();
     needTap=false;
@@ -817,7 +820,7 @@ async function syncNow(manual){
     else if(e&&e.auth){needTap=!manual;setSt(manual?"ما اكتملش تسجيل الدخول في جوجل، جرّب تاني.":"اضغط في أي مكان أو «مزامنة الآن» لتجديد الاتصال بجوجل.")}
     else if(e instanceof TypeError)setSt("غير متصل — هتتزامن أول ما النت يرجع");
     else setSt("خطأ في المزامنة: "+(e&&e.message||""));
-  }finally{syncing=false;updBnr()}
+  }finally{syncing=false;tokInteractive=false;updBnr()}
 }
 function updSync(){
   const on=syOn();
@@ -836,6 +839,7 @@ function updSync(){
 }
 async function deleteRemote(){
   try{
+    tokInteractive=true;
     await ensureToken();
     const id=sy.fileId||await findFile();
     if(id)await gd(GAPI+"/drive/v3/files/"+id,{method:"DELETE"});
@@ -874,7 +878,7 @@ $("gsave").onclick=()=>{
 };
 $("sclose").onclick=closeS;
 $("ssheet").addEventListener("click",e=>{if(e.target===$("ssheet"))closeS()});
-document.addEventListener("click",()=>{if(needTap&&!syncing){needTap=false;syncNow(false)}},true);
+document.addEventListener("click",()=>{if(needTap&&!syncing){needTap=false;syncNow(true)}},true);
 window.addEventListener("online",()=>syncNow(false));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syOn()&&!syncing)syncNow(false)});
 loadSync();
