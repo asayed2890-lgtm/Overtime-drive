@@ -1,6 +1,6 @@
 {
- "name": "حاسبة بدل الوقت الإضافي (Drive)",
- "short_name": "Overtime Drive",
+ "name": "Overtime App",
+ "short_name": "Overtime App",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./index.html",
