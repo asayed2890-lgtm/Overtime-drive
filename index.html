@@ -828,7 +828,7 @@ async function syncNow(manual){
   }catch(e){
     if(e&&e.nocid){setSt("لازم تحط Client ID الأول");openS()}
     else if(e&&e.scope){sy.on=false;saveSync();setSt("لازم توافق على صلاحية Google Drive. اتصل تاني وعلّم على الخانة.")}
-    else if(e&&e.auth){needTap=!manual;setSt(manual?"ما اكتملش تسجيل الدخول في جوجل، جرّب تاني.":"اضغط في أي مكان أو «مزامنة الآن» لتجديد الاتصال بجوجل.")}
+    else if(e&&e.auth){needTap=!manual;setSt(manual?"ما اكتملش تسجيل الدخول في جوجل، جرّب تاني.":"الاتصال بجوجل انتهى. هيتجدد تلقائيًا أول ما تضيف تعديل، أو اضغط «مزامنة الآن».")}
     else if(e instanceof TypeError)setSt("غير متصل — هتتزامن أول ما النت يرجع");
     else setSt("خطأ في المزامنة: "+(e&&e.message||""));
   }finally{syncing=false;tokInteractive=false;updBnr()}
@@ -889,7 +889,7 @@ $("gsave").onclick=()=>{
 };
 $("sclose").onclick=closeS;
 $("ssheet").addEventListener("click",e=>{if(e.target===$("ssheet"))closeS()});
-document.addEventListener("click",()=>{if(needTap&&!syncing){needTap=false;syncNow(true)}},true);
+document.addEventListener("click",()=>{if(needTap&&sy.dirty&&!syncing){needTap=false;syncNow(true)}});
 window.addEventListener("online",()=>syncNow(false));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syOn()&&!syncing)syncNow(false)});
 loadSync();
