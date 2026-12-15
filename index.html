@@ -163,6 +163,9 @@ details.arch summary::-webkit-details-marker{display:none}
 .bnr{background:color-mix(in srgb,#f59e0b 20%,var(--card));border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px;font-weight:700}
 .steps{line-height:1.9;padding-inline-start:22px;margin:8px 0}
 #sqlbox{width:100%;direction:ltr;font-family:monospace;font-size:.72rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bad{outline:2px solid var(--danger);outline-offset:2px;border-radius:10px}
+.shk,.dbig.empty.shk{animation:shk .3s ease-in-out 1}
 .dupmsg{margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--danger) 15%,var(--card));font-weight:700;line-height:1.6}
 .btn.ghost.dng{color:var(--danger)}
 
@@ -321,6 +324,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <label style="margin-top:12px">نوع الإضافي</label>
   <div id="types" class="tgrid"></div>
   <div id="hwrap" class="hide"><label for="hrsIn" style="margin-top:12px">عدد الساعات</label><input id="hrsIn" type="number" inputmode="decimal" step="any" min="0" placeholder="اكتب الساعات"></div>
+  <div id="amsg" class="dupmsg hide" role="alert"></div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="ok" type="button">إضافة</button><button class="btn ghost" id="ok2" type="button">إضافة ومتابعة</button></div>
   <button class="btn ghost cancel" id="cancel" type="button" style="width:100%;margin-top:8px">إلغاء</button>
 </div></div>
@@ -422,17 +426,22 @@ const addDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);re
 let nt="";
 function pickType(k){nt=k;document.querySelectorAll(".tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
 function updDn(){$("newDay").textContent=dname($("newDate").value)}
-function setND(v){$("newDate").value=v;$("newDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("newDateBtn").classList.toggle("empty",!v);updDn()}
+function setND(v){clearErr();$("newDate").value=v;$("newDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("newDateBtn").classList.toggle("empty",!v);updDn()}
 function openSheet(){
-  setND("");pickType("");$("hrsIn").value="";
+  clearErr();setND("");pickType("");$("hrsIn").value="";
   $("sheet").classList.remove("hide");
 }
 function closeSheet(){$("sheet").classList.add("hide")}
+function clearErr(){const m=$("amsg");m.classList.add("hide");m.textContent="";document.querySelectorAll("#sheet .bad").forEach(e=>e.classList.remove("bad","shk"))}
+function formErr(t,el){
+  clearErr();const m=$("amsg");m.textContent=t;m.classList.remove("hide");
+  if(el){el.classList.add("bad");el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk");el.addEventListener("animationend",()=>el.classList.remove("shk"),{once:true})}
+}
 function addEntry(keep){
-  if(!$("newDate").value){toast("اختر التاريخ");return}
-  if(allDates().has($("newDate").value)){toast("التاريخ ده مسجّل قبل كده (في الجدول أو الأرشيف)");return}
-  if(!nt){toast("اختر نوع الإضافي");return}
-  if(nt==="اخرى"&&$("hrsIn").value===""){toast("اكتب عدد الساعات");return}
+  if(!$("newDate").value){formErr("اختر التاريخ أولًا",$("newDateBtn"));return}
+  if(allDates().has($("newDate").value)){formErr("التاريخ ده مسجّل قبل كده (في الجدول أو الأرشيف)",$("newDateBtn"));return}
+  if(!nt){formErr("اختر نوع الإضافي",$("types"));return}
+  if(nt==="اخرى"&&$("hrsIn").value===""){formErr("اكتب عدد الساعات",$("hrsIn"));$("hrsIn").focus();return}
   rows=rows.filter(r=>r.date||r.type);
   const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
   rows.push(e);save();renderList();
@@ -440,6 +449,7 @@ function addEntry(keep){
   else{closeSheet();toast("تمت الإضافة")}
 }
 Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
+$("types").addEventListener("click",clearErr);$("hrsIn").addEventListener("input",clearErr);
 $("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),allDates());
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
