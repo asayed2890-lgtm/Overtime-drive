@@ -253,6 +253,12 @@ body .dbtn,body .dbig{color:var(--acc);border-color:var(--tq)}
 body .dbig.empty{background:linear-gradient(135deg,#3ee6d6,#20CDBB);color:#04252a;border-color:transparent}
 body .cd.sel{background:var(--tq);color:#04252a}
 
+.ptl h2{margin:4px 0 2px;font-size:1.25rem}.ptl p{margin:0 0 12px;color:var(--mute);font-size:.9rem}.psub{color:var(--mute);font-size:.82rem;margin:2px 0 4px;font-weight:600}
+#t4{border-color:#e9a8c4;color:#be185d}#t4[aria-selected="true"]{background:#be185d;color:#fff;border-color:#be185d}
+.vn{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.vn h3{margin:0;font-size:1.1rem}.vn button{border:0;background:var(--soft);color:var(--acc);border-radius:12px;width:44px;height:44px;font-size:1.1rem}
+.vt{border:0;border-radius:14px;padding:12px;color:#fff;background:var(--c);text-align:right;font:inherit;cursor:pointer;opacity:.92}.vt.sel{outline:3px solid var(--ink);opacity:1}.vt b{display:block;font-size:1.8rem}.vt small{display:block;opacity:.9}.vt[disabled]{opacity:.35}
+.vd{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.vd button{border:0;background:none;color:var(--danger);font-size:1.2rem}
+.tabs{gap:5px;padding:5px}.tab{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 2px;font-size:.78rem;line-height:1.25;text-align:center}.tab svg{width:1.3em;height:1.3em}
 </style>
 </head>
 <body>
@@ -285,13 +291,16 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t1" aria-selected="true"><svg><use href="#i-list"/></svg>الفترة الحالية</button>
     <button class="tab" role="tab" id="t3" aria-selected="false"><svg><use href="#i-chart"/></svg>الإحصائيات</button>
+    <button class="tab" role="tab" id="t4" aria-selected="false"><svg><use href="#i-cal"/></svg>إجازاتي</button>
     <button class="tab" role="tab" id="t2" aria-selected="false"><svg><use href="#i-folder"/></svg>الأرشيف <span id="cnt"></span></button>
   </div>
 
   <section id="p1">
+    <div id="ptitle" class="ptl"></div>
     <div class="card salcard" id="salcard">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><label for="sal" class="sallbl"><svg><use href="#i-wallet"/></svg>المرتب</label><button id="eye" class="eyeb" type="button"></button></div>
-      <input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا">
+      <input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا" enterkeyhint="done">
+      <button id="saldone" class="btn hide" type="button" style="margin-top:8px;width:100%">تم</button>
     </div>
     <div id="list"></div>
     <div class="btns">
@@ -300,6 +309,8 @@ body .cd.sel{background:var(--tq);color:#04252a}
     </div>
     <p class="note">عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة.</p>
   </section>
+
+  <section id="p4" class="hide"><div id="vac"></div></section>
 
   <section id="p3" class="hide"><div id="sum"></div></section>
 
@@ -343,16 +354,31 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div class="note" id="chint" style="margin:8px 0 0"></div>
   <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 11</p>
+<div id="vsheet" class="sheet hide" style="z-index:40" role="dialog"><div class="panel">
+  <h2>إضافة إجازة</h2>
+  <label for="vdate">التاريخ</label><input id="vdate" type="date" style="font-size:1.1rem;font-weight:800;padding:12px">
+  <label style="display:block;margin-top:10px">نوع الإجازة</label><div id="vtypes" class="tgrid"></div>
+  <div id="vmsg" class="dupmsg hide"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="vsave" type="button">حفظ</button><button class="btn ghost" id="vcancel" type="button">إلغاء</button></div>
+</div></div>
+<div id="gsheet" class="sheet hide" style="z-index:40" role="dialog"><div class="panel">
+  <h2>رصيد الإجازات السنوي</h2>
+  <p class="note" style="margin:0 0 10px">اختار مجموعتك. الرصيد بيتجدد كل سنة، وبعد ما يخلص رصيد نوع معيّن مش هتقدر تسجّل منه تاني.</p>
+  <div id="gopts" style="display:grid;gap:8px"></div>
+  <div id="gcus" class="tgrid hide" style="margin-top:10px"><div><label for="gA">اعتيادية</label><input id="gA" type="text" inputmode="numeric"></div><div><label for="gC">عارضة</label><input id="gC" type="text" inputmode="numeric"></div></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="gok" type="button">حفظ</button><button class="btn ghost" id="gno" type="button">إلغاء</button></div>
+</div></div>
 <script src="config.js"></script>
 <script>
 const OT_CONFIG=Object.assign({gclientId:""},window.OT_CONFIG||{});
-const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"روحت ٤":{h:0,c:"#0e7490",e:"🚗"},"اجازة":{h:0,c:"#be185d",e:"🏖️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
+const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
 const DIV=210;
-let rows=[],salary="",archive=[],lastBackup="",hideSal=false;
+let rows=[],salary="",archive=[],lastBackup="",hideSal=false,vac={g:"",a:21,c:7,days:[]};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-function load(){try{let d=JSON.parse(localStorage.getItem("otg_data")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal}}catch(e){}}
-function save(){try{localStorage.setItem("otg_data",JSON.stringify({rows,salary,archive,lastBackup,hideSal}))}catch(e){}try{onSaved()}catch(e){}}
+function load(){try{let d=JSON.parse(localStorage.getItem("otg_data")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal;if(d.vac&&Array.isArray(d.vac.days))vac=d.vac}}catch(e){}}
+function save(){try{localStorage.setItem("otg_data",JSON.stringify({rows,salary,archive,lastBackup,hideSal,vac}))}catch(e){}try{onSaved()}catch(e){}}
 const hrs=r=>{const t=TYPES[r.type];if(!t)return null;if(r.type==="اخرى"){const v=parseFloat(r.h);return isNaN(v)?null:v}return t.h};
 const money=(r,s)=>{const h=hrs(r),x=parseFloat(s);return(h===null||isNaN(x))?0:h*x/DIV};
 const dname=d=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"})}catch(e){return""}};
@@ -364,7 +390,7 @@ function chipsHtml(c){const k=Object.keys(TYPES).filter(x=>c[x]>0);return k.leng
 function summarize(list){const counts={};let hours=0,total=0,days=0;list.forEach(r=>{if(!r.type)return;days++;counts[r.type]=(counts[r.type]||0)+1;hours+=r.h||0;total+=r.m||0});return{counts,hours,total,days}}
 const snap=()=>rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
 const nh=h=>String(+(h||0).toFixed(3));
-function renderList(){
+function renderList(){updPT();
   rows=rows.filter(r=>r.date||r.type);
   rows.sort(byDate);
   const L=$("list");L.innerHTML="";
@@ -407,7 +433,7 @@ function renderArch(){
   if(!archive.length){A.innerHTML='<div class="card empty">الأرشيف فاضي. لما تحفظ فترة هتظهر هنا وتقدر تفتحها في أي وقت.</div>';return}
   archive.slice().reverse().forEach(p=>{
     const d=document.createElement("details");d.className="card arch";const S=summarize(p.rows);
-        d.innerHTML=`<summary><div><h3>${dfull(p.from)} ← ${dfull(p.to)}</h3><small style="color:var(--mute)">المرتب ${hideSal?"••••":fmt(+p.salary||0)} · ${nh(S.hours)} ساعة${(!hideSal&&+p.salary>0)?" · "+(p.total/+p.salary*100).toFixed(1)+"% من المرتب":""}</small></div><span class="pill">${fmt(p.total)}</span></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
+        d.innerHTML=`<summary><div><h3>${ptitle(p)}</h3><div class="psub">${psub(p)}</div><small style="color:var(--mute)">المرتب ${hideSal?"••••":fmt(+p.salary||0)} · ${nh(S.hours)} ساعة${(!hideSal&&+p.salary>0)?" · "+(p.total/+p.salary*100).toFixed(1)+"% من المرتب":""}</small></div><span class="pill">${fmt(p.total)}</span></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
     ${roTable(p)}
     <div class="btns" style="margin-top:12px"><button class="btn imp" type="button">${icon("i-img")}إرسال كصورة (الأنسب للواتساب)</button><button class="btn xlp" type="button">${icon("i-share")}إرسال كشيت إكسيل</button><button class="btn ghost rst" type="button">${icon("i-undo")}إرجاع للجدول</button><button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
     d.querySelector(".imp").onclick=()=>sendImage(p);d.querySelector(".xlp").onclick=()=>sendXlsx([archInfo(p)],fileFor(p));d.querySelector(".rst").onclick=()=>askRestore(p);
@@ -417,7 +443,7 @@ function renderArch(){
   });
 }
 function show(n){
-  [1,2,3].forEach(k=>{$("p"+k).classList.toggle("hide",n!==k);$("t"+k).setAttribute("aria-selected",n===k)});
+  [1,2,3,4].forEach(k=>{$("p"+k).classList.toggle("hide",n!==k);$("t"+k).setAttribute("aria-selected",n===k)});
 }
 $("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("t3").onclick=()=>show(3);
 const pad=n=>String(n).padStart(2,"0");
@@ -444,14 +470,21 @@ function addEntry(keep){
   if(nt==="اخرى"&&$("hrsIn").value===""){formErr("اكتب عدد الساعات",$("hrsIn"));$("hrsIn").focus();return}
   rows=rows.filter(r=>r.date||r.type);
   const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
-  rows.push(e);save();renderList();
+  const nk=periodOf(e.date).from,K=rowKeys();let note=null;
+  if(!K.length||K.includes(nk)){rows.push(e);save();renderList()}
+  else if(nk>K[K.length-1]){
+    const old=rows.filter(r=>r.date&&r.type),oldName=archiveRows(old,salary).join("» و«");
+    rows=[e];save();renderList();renderArch();
+    note=["اتنقلت للأرشيف","الفترة «"+oldName+"» انتقلت للأرشيف مباشرة، لأن اليوم اللي كتبته يتبع «"+periodOf(e.date).name+"». واليوم اتسجّل في فترة مستقلة جديدة."]}
+  else{const nm=archiveRows([e],salary);save();renderArch();note=["اتضاف للأرشيف","اليوم ده يخص «"+nm[0]+"» المحفوظة في الأرشيف، فاتضاف لها مباشرة."]}
+  if(note)setTimeout(()=>ask(note[0],note[1],[{label:"تمام"}]),350)
   if(keep){setND("");pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
   else{closeSheet();toast("تمت الإضافة")}
 }
 Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
 $("types").addEventListener("click",clearErr);$("hrsIn").addEventListener("input",clearErr);
 $("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),allDates());
-const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const PMN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
 let cY,cM,cSel="",cCb=null,cUsed=new Set();
 function openCal(v,cb,used){cUsed=used||new Set();const d=v?new Date(v+"T12:00:00"):new Date();cY=d.getFullYear();cM=d.getMonth();cSel=v||"";cCb=cb;renderCal();$("cal").classList.remove("hide")}
@@ -480,11 +513,8 @@ $("close").onclick=()=>{
   ask("حفظ الفترة في الأرشيف؟",S.days+" يوم · "+nh(S.hours)+" ساعة · إجمالي "+fmt(S.total)+"\nالأيام هتنتقل للأرشيف والجدول هيتفرّغ. وتقدر ترجعها من الأرشيف في أي وقت.",[{label:"نعم، احفظ الفترة",fn:doClose},{label:"إلغاء",ghost:1}]);
 };
 function doClose(){
-  const dates=rows.map(r=>r.date).filter(Boolean).sort();
-  const snap=rows.map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,salary)}));
-  archive.push({id:Date.now(),from:dates[0]||"",to:dates[dates.length-1]||"",salary,total:snap.reduce((a,r)=>a+r.m,0),rows:snap});
-  rows=[];save();renderList();renderArch();toast("تم حفظ الفترة في الأرشيف");show(2);
-
+  const nm=archiveRows(rows.filter(r=>r.type),salary);
+  rows=[];save();renderList();renderArch();toast("تم حفظ «"+nm.join("» و«")+"» في الأرشيف");show(2);
 }
 function updLb(){$("lb").textContent=lastBackup?"آخر نسخة احتياطية: "+dfull(lastBackup):"احفظ نسخة من بياناتك وأرشيفك في ملف على موبايلك."}
 let pend=null;
@@ -506,9 +536,9 @@ $("rf").onchange=e=>{
 $("rno").onclick=()=>{pend=null;$("rcf").classList.add("hide")};
 $("rok").onclick=()=>{
   if(!pend)return;
-  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;pend=null;
+  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;vac=pend.vac&&Array.isArray(pend.vac.days)?pend.vac:{g:"",a:21,c:7,days:[]};pend=null;
   if(!rows.length)rows.push({date:"",type:""});
-  save();$("sal").value=salary;renderList();renderArch();updLb();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
+  save();$("sal").value=salary;renderList();renderArch();renderVac();updLb();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
 function allDates(ex){const d=new Set();rows.forEach((r,j)=>{if(j!==ex&&r.date)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d}
 const byDate=(a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99");
@@ -613,8 +643,8 @@ function buildXlsx(infos,types,dn){
 
 const MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const dnX=d=>d?dname(d):"";
-const fileFor=p=>"overtime-"+(p.from||"period")+"_"+(p.to||"")+".xlsx";
-function archInfo(p,n){return{title:"فترة محفوظة",sheetName:"فترة "+(n||""),from:p.from,to:p.to,salary:hideSal?null:(+p.salary||0),rows:p.rows}}
+const fileFor=p=>"overtime-"+pOf(p).from+"_"+pOf(p).to+".xlsx";
+function archInfo(p,n){return{title:ptitle(p),sheetName:"فترة "+(n||""),from:pOf(p).from,to:pOf(p).to,salary:hideSal?null:(+p.salary||0),rows:p.rows}}
 async function shareFile(data,fname,mime,alt,quiet){
   const mk=m=>{try{return new File([data],fname,{type:m})}catch(e){return null}};
   for(const m of [mime].concat(alt?[alt]:[])){
@@ -678,7 +708,7 @@ async function sendImage(p){
 /* ================= نسخ احتياطي + مزامنة سحابية ================= */
 let bnrOff=false;
 async function doBackup(){
-  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive};
+  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive,vac};
   const ok=await shareFile(JSON.stringify(data),"overtime-backup-"+ymd(new Date())+".json","application/json","text/plain",true);
   if(ok){lastBackup=ymd(new Date());save();updLb();updBnr()}
 }
@@ -699,8 +729,8 @@ function syOn(){return !!sy.on}
 function onSaved(){if(syOn()&&!applying){sy.dirty=true;saveSync();schedPush()}updBnr()}
 function schedPush(){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(false),2500)}
 const canon=o=>Array.isArray(o)?"["+o.map(canon).join(",")+"]":(o&&typeof o==="object")?"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canon(o[k])).join(",")+"}":JSON.stringify(o);
-const hasData=()=>rows.some(r=>r.date||r.type)||archive.length>0||!!salary;
-const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive}));
+const hasData=()=>rows.some(r=>r.date||r.type)||archive.length>0||!!salary||vac.days.length>0;
+const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive,vac}));
 const fmtT=i=>{try{return new Date(i).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return i}};
 function errAr(d,st){
   const m=String((d&&d.error&&(d.error.message||d.error))||(d&&d.message)||"");
@@ -779,10 +809,10 @@ function setSt(t){syStatus=t;updSync()}
 function applyRemote(remote){
   applying=true;
   const d=remote.data||{};
-  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];
+  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];vac=d.vac&&Array.isArray(d.vac.days)?d.vac:{g:"",a:21,c:7,days:[]};
   archive.forEach(p=>p.rows.sort(byDate));
   if(!rows.length)rows.push({date:"",type:""});
-  save();$("sal").value=salary;renderList();renderArch();
+  save();$("sal").value=salary;renderList();renderArch();renderVac();
   applying=false;
   sy.rev=remote.rev;sy.dirty=false;sy.last=new Date().toISOString();saveSync();
   syStatus="";updSync();updBnr();
@@ -892,12 +922,74 @@ $("ssheet").addEventListener("click",e=>{if(e.target===$("ssheet"))closeS()});
 document.addEventListener("click",()=>{if(needTap&&sy.dirty&&!syncing){needTap=false;syncNow(true)}});
 window.addEventListener("online",()=>syncNow(false));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syOn()&&!syncing)syncNow(false)});
+
+const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function periodOf(x){let[y,m,d]=x.split("-").map(Number);if(d<21){m--;if(m<1){m=12;y--}}let ty=y,tm=m+1;if(tm>12){tm=1;ty++}return{from:y+"-"+pad(m)+"-21",to:ty+"-"+pad(tm)+"-20",name:"اضافي شهر "+PMN[tm-1]}}
+const pOf=p=>periodOf(p.to||p.from||ymd(new Date()));
+const ptitle=p=>pOf(p).name,psub=p=>{const q=pOf(p);return "الفترة من "+dfull(q.from)+" حتى "+dfull(q.to)};
+const rowKeys=()=>rows.filter(r=>r.date&&r.type).map(r=>periodOf(r.date).from).sort();
+function updPT(){const k=rowKeys(),q=periodOf(k.length?k[k.length-1]:ymd(new Date()));$("ptitle").innerHTML="<h2>"+q.name+"</h2><p>الفترة من "+dfull(q.from)+" حتى "+dfull(q.to)+"</p>"}
+function archiveRows(list,sal){
+  const names=[],g={};list.forEach(r=>{(g[periodOf(r.date).from]=g[periodOf(r.date).from]||[]).push(r)});
+  Object.keys(g).sort().forEach((k,i)=>{
+    const q=periodOf(k),ex=archive.find(p=>pOf(p).from===k),sa=ex?(ex.salary||sal):sal;
+    const sn=g[k].map(r=>({date:r.date,type:r.type,h:hrs(r),m:money(r,sa)}));
+    if(ex){ex.rows=ex.rows.concat(sn).sort(byDate);ex.total=ex.rows.reduce((a,r)=>a+(+r.m||0),0)}
+    else archive.push({id:Date.now()+i,from:q.from,to:q.to,salary:sal,total:sn.reduce((a,r)=>a+r.m,0),rows:sn.sort(byDate)});
+    names.push(q.name)});
+  archive.sort((a,b)=>pOf(a).from.localeCompare(pOf(b).from));return names;
+}
+// salary "done" button
+{const sl=$("sal"),sd=$("saldone");sl.addEventListener("focus",()=>sd.classList.remove("hide"));sl.addEventListener("blur",()=>setTimeout(()=>sd.classList.add("hide"),200));
+ sd.addEventListener("pointerdown",e=>e.preventDefault());sd.onclick=()=>{sl.blur();sd.classList.add("hide")};sl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sl.blur()}})}
+// ---- vacations
+const VT={ann:{n:"اعتيادية",e:"🌴",c:"#15803d",b:1},cas:{n:"عارضة",e:"⚡",c:"#d97706",b:1},sick:{n:"مرضي",e:"🩺",c:"#dc2626"},perm:{n:"إجازة بإذن",e:"📝",c:"#2563eb"},abs:{n:"غياب",e:"⛔",c:"#475569"}};
+let vy=new Date().getFullYear(),vsel="",vtp="";
+const vin=(y,t)=>vac.days.filter(x=>x.d.slice(0,4)==String(y)&&(!t||x.t===t));
+const vlim=t=>(!VT[t].b||!vac.g||vac.g==="none")?null:+(t==="ann"?vac.a:vac.c)||0;
+const vleft=(y,t)=>{const l=vlim(t);return l===null?null:Math.max(0,l-vin(y,t).length)};
+function renderVac(){
+  const V=$("vac"),gl=vac.g==="none"?"بدون رصيد (من غير حدود)":vac.g?vac.a+" اعتيادية + "+vac.c+" عارضة":"لم يتم اختيار المجموعة";
+  let h='<div class="card"><div class="vn"><button id="vnx" type="button">▶</button><h3>إجازات سنة '+vy+'</h3><button id="vpv" type="button">◀</button></div>';
+  h+='<div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt" style="--c:'+T.c+'" ><span>'+T.e+' '+T.n+'</span>'+(l===null?'<b>'+u+'</b><small>يوم مستخدم</small>':'<b>'+l+'</b><small>يوم متبقي</small><small>استخدمت '+u+' من '+vlim(t)+'</small>')+'</div>'}).join("")+'</div>';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span class="note" style="margin:0">المجموعة: '+gl+'</span><button class="btn ghost" id="vgrp" type="button">تغيير</button></div>';
+  h+='<div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#0f766e" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b></button>'}).join("")+'</div>';
+  if(vsel){const L=(vsel==="all"?vin(vy):vin(vy,vsel)).sort((a,b)=>a.d.localeCompare(b.d));h+='<div style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">'+(vsel==="all"?"كل الإجازات":VT[vsel].n)+'</h3>'+(L.length?L.map(x=>'<div class="vd"><span>'+dname(x.d)+" "+dfull(x.d)+(vsel==="all"?" · "+VT[x.t].e+" "+VT[x.t].n:"")+'</span><button data-d="'+x.d+'" type="button" aria-label="حذف">×</button></div>').join(""):'<div class="note">لا توجد أيام.</div>')+'</div>'}
+  h+='</div><button class="btn" id="vadd" type="button" style="width:100%"><svg><use href="#i-plus"/></svg>إضافة إجازة</button>';
+  V.innerHTML=h;
+  $("vnx").onclick=()=>{vy++;vsel="";renderVac()};$("vpv").onclick=()=>{vy--;vsel="";renderVac()};
+  $("vgrp").onclick=openG;$("vadd").onclick=openV;
+  V.querySelectorAll(".vt[data-t]").forEach(b=>b.onclick=()=>{vsel=vsel===b.dataset.t?"":b.dataset.t;renderVac()});
+  V.querySelectorAll(".vd button").forEach(b=>b.onclick=()=>ask("حذف الإجازة؟",dfull(b.dataset.d)+" هيرجع للرصيد.",[{label:"نعم، احذف",danger:1,fn:()=>{vac.days=vac.days.filter(x=>x.d!==b.dataset.d);save();renderVac()}},{label:"إلغاء",ghost:1}]));
+}
+function vErr(t){$("vmsg").textContent=t;$("vmsg").classList.toggle("hide",!t)}
+function vBtns(){const y=($("vdate").value||ymd(new Date())).slice(0,4);$("vtypes").innerHTML="";
+  Object.keys(VT).forEach(t=>{const T=VT[t],l=vleft(y,t),b=document.createElement("button");b.type="button";b.className="vt"+(vtp===t?" sel":"");b.style.setProperty("--c",T.c);
+    const out=l===0;b.disabled=out;b.innerHTML=T.e+" "+T.n+(out?"<small>رصيدك خلص</small>":l!==null?"<small>متبقي "+l+"</small>":"");b.onclick=()=>{vtp=t;vErr("");vBtns()};$("vtypes").appendChild(b)});
+  if(vtp&&vleft(y,vtp)===0)vtp=""}
+function openV(){vtp="";$("vdate").value=ymd(new Date());vErr("");vBtns();$("vsheet").classList.remove("hide")}
+$("vdate").onchange=()=>{vErr("");vBtns()};$("vcancel").onclick=()=>$("vsheet").classList.add("hide");
+$("vsave").onclick=()=>{const d=$("vdate").value;
+  if(!d)return vErr("اختر التاريخ أولًا");if(!vtp)return vErr("اختر نوع الإجازة");
+  if(vac.days.some(x=>x.d===d))return vErr("اليوم ده مسجّل إجازة قبل كده");
+  if(vleft(d.slice(0,4),vtp)===0)return vErr("رصيد "+VT[vtp].n+" خلص");
+  vac.days.push({d,t:vtp});save();vy=+d.slice(0,4);$("vsheet").classList.add("hide");renderVac();toast("تمت إضافة الإجازة")};
+let gsel="";
+function openG(){gsel=vac.g;$("gA").value=vac.a;$("gC").value=vac.c;gRender();$("gsheet").classList.remove("hide")}
+function gRender(){const O=[["21","21 اعتيادية + 7 عارضة","#4a9d6f"],["30","30 اعتيادية + 7 عارضة","#4f7fe0"],["custom","مجموعة مخصصة (أنت تحدد الأرقام)","#8b5cf6"],["none","بدون رصيد (من غير حدود)","#475569"]];
+  $("gopts").innerHTML="";O.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="vt"+(gsel===o[0]?" sel":"");b.style.setProperty("--c",o[2]);b.style.textAlign="center";b.textContent=o[1];b.onclick=()=>{gsel=o[0];gRender()};$("gopts").appendChild(b)});
+  $("gcus").classList.toggle("hide",gsel!=="custom")}
+$("gno").onclick=()=>$("gsheet").classList.add("hide");
+$("gok").onclick=()=>{if(!gsel){toast("اختر المجموعة");return}
+  if(gsel==="21"){vac.a=21;vac.c=7}else if(gsel==="30"){vac.a=30;vac.c=7}else if(gsel==="custom"){const a=parseInt(normNum($("gA").value)),c=parseInt(normNum($("gC").value));if(isNaN(a)||isNaN(c)||a<0||c<0){toast("اكتب أرقام صحيحة");return}vac.a=a;vac.c=c}
+  vac.g=gsel;save();$("gsheet").classList.add("hide");renderVac()};
+$("t4").onclick=()=>show(4);
 loadSync();
 load();archive.forEach(p=>p.rows.sort(byDate));if(!rows.length)rows.push({date:"",type:""});
-$("sal").value=salary;renderList();renderArch();updLb();applySal();
+$("sal").value=salary;renderList();renderArch();renderVac();updLb();applySal();updPT();
 applyTheme();applySum();updSync();updBnr();show(1);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(updPst).catch(updPst)}catch(e){updPst()}
 if(syOn()){loadGis().catch(()=>{});syncNow(false)}
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+if("serviceWorker" in navigator){const regSW=()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{if(r.active)r.active.postMessage("check")}).catch(()=>{});document.readyState==="complete"?regSW():window.addEventListener("load",regSW)}
 </script>
 </body>
 </html>
