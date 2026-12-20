@@ -259,6 +259,15 @@ body .cd.sel{background:var(--tq);color:#04252a}
 .vt{border:0;border-radius:14px;padding:12px;color:#fff;background:var(--c);text-align:right;font:inherit;cursor:pointer;opacity:.92}.vt.sel{outline:3px solid var(--ink);opacity:1}.vt b{display:block;font-size:1.8rem}.vt small{display:block;opacity:.9}.vt[disabled]{opacity:.35}
 .vd{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.vd button{border:0;background:none;color:var(--danger);font-size:1.2rem}
 .tabs{gap:5px;padding:5px}.tab{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 2px;font-size:.78rem;line-height:1.25;text-align:center}.tab svg{width:1.3em;height:1.3em}
+.cd.mkv{background:#fbcfe8;color:#9d174d}.cd.mko{background:#fde68a;color:#92400e}
+:root[data-theme="dark"] .cd.mkv{background:#6b1d45;color:#fbcfe8}:root[data-theme="dark"] .cd.mko{background:#5c4410;color:#fde68a}
+.vt{background:color-mix(in srgb,var(--c) 13%,var(--card));color:color-mix(in srgb,var(--c) 72%,var(--ink));border:1.5px solid color-mix(in srgb,var(--c) 32%,transparent);opacity:1;box-shadow:none}
+.vt.sel{background:color-mix(in srgb,var(--c) 82%,#000);color:#fff;border-color:color-mix(in srgb,var(--c) 82%,#000);outline:0}
+.vt[disabled]{opacity:.45}
+#vtypes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#vtypes .vt{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px 4px;font-weight:800;min-height:84px}
+#vtypes .vt:nth-child(n+4){grid-column:span 3}
+#vtypes .ve{font-size:1.9rem;line-height:1}#vtypes small{font-weight:600;font-size:.72rem}
 </style>
 </head>
 <body>
@@ -354,11 +363,11 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div class="note" id="chint" style="margin:8px 0 0"></div>
   <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
-<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 11</p>
-<div id="vsheet" class="sheet hide" style="z-index:40" role="dialog"><div class="panel">
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 12</p>
+<div id="vsheet" class="sheet hide" style="z-index:30" role="dialog"><div class="panel">
   <h2>إضافة إجازة</h2>
-  <label for="vdate">التاريخ</label><input id="vdate" type="date" style="font-size:1.1rem;font-weight:800;padding:12px">
-  <label style="display:block;margin-top:10px">نوع الإجازة</label><div id="vtypes" class="tgrid"></div>
+  <label for="vdateBtn">التاريخ</label><input id="vdate" type="hidden"><button id="vdateBtn" class="dbig empty" type="button"></button>
+  <label style="display:block;margin-top:10px">نوع الإجازة</label><div id="vtypes"></div>
   <div id="vmsg" class="dupmsg hide"></div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="vsave" type="button">حفظ</button><button class="btn ghost" id="vcancel" type="button">إلغاء</button></div>
 </div></div>
@@ -470,6 +479,7 @@ function addEntry(keep){
   if(nt==="اخرى"&&$("hrsIn").value===""){formErr("اكتب عدد الساعات",$("hrsIn"));$("hrsIn").focus();return}
   rows=rows.filter(r=>r.date||r.type);
   const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
+  const vr=vac.days.find(x=>x.d===e.date);if(vr)vac.days=vac.days.filter(x=>x!==vr);
   const nk=periodOf(e.date).from,K=rowKeys();let note=null;
   if(!K.length||K.includes(nk)){rows.push(e);save();renderList()}
   else if(nk>K[K.length-1]){
@@ -477,24 +487,25 @@ function addEntry(keep){
     rows=[e];save();renderList();renderArch();
     note=["اتنقلت للأرشيف","الفترة «"+oldName+"» انتقلت للأرشيف مباشرة، لأن اليوم اللي كتبته يتبع «"+periodOf(e.date).name+"». واليوم اتسجّل في فترة مستقلة جديدة."]}
   else{const nm=archiveRows([e],salary);save();renderArch();note=["اتضاف للأرشيف","اليوم ده يخص «"+nm[0]+"» المحفوظة في الأرشيف، فاتضاف لها مباشرة."]}
+  if(vr){renderVac();const m="اليوم ده كان مسجّل «"+vnm(vr.t)+"» واتشالت، وسُجّل إضافي.";note=note?[note[0],note[1]+"\n"+m]:["اتحوّل لإضافي",m]}
   if(note)setTimeout(()=>ask(note[0],note[1],[{label:"تمام"}]),350)
   if(keep){setND("");pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
   else{closeSheet();toast("تمت الإضافة")}
 }
 Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
 $("types").addEventListener("click",clearErr);$("hrsIn").addEventListener("input",clearErr);
-$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),allDates());
+$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),allDates(),new Set(vac.days.map(x=>x.d)),"mkv","الأيام الوردية مسجّلة إجازة، ولو اخترتها بتتحوّل لإضافي وتتشال الإجازة.");
 const PMN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
-let cY,cM,cSel="",cCb=null,cUsed=new Set();
-function openCal(v,cb,used){cUsed=used||new Set();const d=v?new Date(v+"T12:00:00"):new Date();cY=d.getFullYear();cM=d.getMonth();cSel=v||"";cCb=cb;renderCal();$("cal").classList.remove("hide")}
+let cY,cM,cSel="",cCb=null,cUsed=new Set(),cMk=new Set(),cMc="",cMt="";
+function openCal(v,cb,used,mk,mc,mt){cUsed=used||new Set();cMk=mk||new Set();cMc=mc||"";cMt=mt||"";const d=v?new Date(v+"T12:00:00"):new Date();cY=d.getFullYear();cM=d.getMonth();cSel=v||"";cCb=cb;renderCal();$("cal").classList.remove("hide")}
 function renderCal(){
   $("ctitle").textContent=MN[cM]+" "+cY;
   $("cdow").innerHTML=DW.map((d,i)=>`<div class="${i===6?"fri":""}">${d}</div>`).join("");
   const off=(new Date(cY,cM,1).getDay()+1)%7,dim=new Date(cY,cM+1,0).getDate(),td=ymd(new Date());
   let h="";for(let i=0;i<off;i++)h+="<div></div>";
-  for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
-  $("cdays").innerHTML=h;$("chint").textContent=cUsed.size?"الأيام الباهتة مسجّلة بالفعل (في الجدول أو الأرشيف) ومش ممكن تتكرر.":"";
+  for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}${cMk.has(v)&&!cUsed.has(v)?" "+cMc:""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
+  $("cdays").innerHTML=h;$("chint").textContent=[cUsed.size?"الأيام الباهتة مسجّلة بالفعل ومش ممكن تتكرر.":"",cMk.size?cMt:""].filter(Boolean).join(" ");
   $("cdays").querySelectorAll(".cd").forEach(b=>b.onclick=()=>pickDay(b.dataset.v));
 }
 function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
@@ -943,6 +954,7 @@ function archiveRows(list,sal){
 {const sl=$("sal"),sd=$("saldone");sl.addEventListener("focus",()=>sd.classList.remove("hide"));sl.addEventListener("blur",()=>setTimeout(()=>sd.classList.add("hide"),200));
  sd.addEventListener("pointerdown",e=>e.preventDefault());sd.onclick=()=>{sl.blur();sd.classList.add("hide")};sl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sl.blur()}})}
 // ---- vacations
+const vnm=t=>t==="perm"?VT.perm.n:"إجازة "+VT[t].n;
 const VT={ann:{n:"اعتيادية",e:"🌴",c:"#15803d",b:1},cas:{n:"عارضة",e:"⚡",c:"#d97706",b:1},sick:{n:"مرضي",e:"🩺",c:"#dc2626"},perm:{n:"إجازة بإذن",e:"📝",c:"#2563eb"},abs:{n:"غياب",e:"⛔",c:"#475569"}};
 let vy=new Date().getFullYear(),vsel="",vtp="";
 const vin=(y,t)=>vac.days.filter(x=>x.d.slice(0,4)==String(y)&&(!t||x.t===t));
@@ -965,15 +977,22 @@ function renderVac(){
 function vErr(t){$("vmsg").textContent=t;$("vmsg").classList.toggle("hide",!t)}
 function vBtns(){const y=($("vdate").value||ymd(new Date())).slice(0,4);$("vtypes").innerHTML="";
   Object.keys(VT).forEach(t=>{const T=VT[t],l=vleft(y,t),b=document.createElement("button");b.type="button";b.className="vt"+(vtp===t?" sel":"");b.style.setProperty("--c",T.c);
-    const out=l===0;b.disabled=out;b.innerHTML=T.e+" "+T.n+(out?"<small>رصيدك خلص</small>":l!==null?"<small>متبقي "+l+"</small>":"");b.onclick=()=>{vtp=t;vErr("");vBtns()};$("vtypes").appendChild(b)});
+    const out=l===0;b.disabled=out;b.innerHTML='<span class="ve">'+T.e+"</span><span>"+T.n+"</span>"+(out?"<small>رصيدك خلص</small>":l!==null?"<small>متبقي "+l+"</small>":"");b.onclick=()=>{vtp=t;vErr("");vBtns()};$("vtypes").appendChild(b)});
   if(vtp&&vleft(y,vtp)===0)vtp=""}
-function openV(){vtp="";$("vdate").value=ymd(new Date());vErr("");vBtns();$("vsheet").classList.remove("hide")}
-$("vdate").onchange=()=>{vErr("");vBtns()};$("vcancel").onclick=()=>$("vsheet").classList.add("hide");
+function setVD(v){$("vdate").value=v;$("vdateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("vdateBtn").classList.toggle("empty",!v);vErr("");vBtns()}
+const otSet=()=>{const d=new Set();rows.forEach(r=>{if(r.date&&r.type)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d};
+function removeOT(d){let t=null;rows=rows.filter(r=>{if(r.date===d&&r.type){t=r.type;return false}return true});
+  archive.forEach(p=>{const n=p.rows.length;p.rows=p.rows.filter(r=>r.date!==d);if(p.rows.length!==n){t=t||"x";p.total=p.rows.reduce((a,r)=>a+(+r.m||0),0)}});
+  archive=archive.filter(p=>p.rows.length);if(!rows.length)rows.push({date:"",type:""});return t}
+$("vdateBtn").onclick=()=>openCal($("vdate").value,setVD,new Set(vac.days.map(x=>x.d)),otSet(),"mko","الأيام الملوّنة مسجّلة إضافي، ولو اخترتها بتتحوّل لإجازة وتتشال من الإضافي.");
+function openV(){vtp="";setVD(ymd(new Date()));$("vsheet").classList.remove("hide")}
+$("vcancel").onclick=()=>$("vsheet").classList.add("hide");
 $("vsave").onclick=()=>{const d=$("vdate").value;
   if(!d)return vErr("اختر التاريخ أولًا");if(!vtp)return vErr("اختر نوع الإجازة");
   if(vac.days.some(x=>x.d===d))return vErr("اليوم ده مسجّل إجازة قبل كده");
   if(vleft(d.slice(0,4),vtp)===0)return vErr("رصيد "+VT[vtp].n+" خلص");
-  vac.days.push({d,t:vtp});save();vy=+d.slice(0,4);$("vsheet").classList.add("hide");renderVac();toast("تمت إضافة الإجازة")};
+  const was=removeOT(d);vac.days.push({d,t:vtp});save();renderList();renderArch();vy=+d.slice(0,4);$("vsheet").classList.add("hide");renderVac();
+  if(was)setTimeout(()=>ask("اتحوّل لإجازة","اليوم ده كان مسجّل إضافي واتشال، وسُجّل «"+vnm(vtp)+"».",[{label:"تمام"}]),300);else toast("تمت إضافة الإجازة")};
 let gsel="";
 function openG(){gsel=vac.g;$("gA").value=vac.a;$("gC").value=vac.c;gRender();$("gsheet").classList.remove("hide")}
 function gRender(){const O=[["21","21 اعتيادية + 7 عارضة","#4a9d6f"],["30","30 اعتيادية + 7 عارضة","#4f7fe0"],["custom","مجموعة مخصصة (أنت تحدد الأرقام)","#8b5cf6"],["none","بدون رصيد (من غير حدود)","#475569"]];
