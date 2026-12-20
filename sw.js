@@ -1,7 +1,7 @@
 // Overtime App service worker
 // Goal: the app must ALWAYS open, even with no network / very weak network.
 // Rule #1: respondWith() is never allowed to resolve to undefined (that is what produced ERR_FAILED).
-const V = "overtime-gdrive-v12"; // cache number = app version number (zip name + label in the app)
+const V = "overtime-gdrive-v13"; // cache number = app version number (zip name + label in the app)
 const CORE = ["./index.html", "./config.js", "./manifest.webmanifest"];            // install fails if these can't be cached
 const EXTRA = ["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./terms.html"]; // best effort
 const OPT = { ignoreSearch: true, ignoreVary: true };
