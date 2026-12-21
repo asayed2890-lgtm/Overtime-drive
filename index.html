@@ -259,8 +259,6 @@ body .cd.sel{background:var(--tq);color:#04252a}
 .vt{border:0;border-radius:14px;padding:12px;color:#fff;background:var(--c);text-align:right;font:inherit;cursor:pointer;opacity:.92}.vt.sel{outline:3px solid var(--ink);opacity:1}.vt b{display:block;font-size:1.8rem}.vt small{display:block;opacity:.9}.vt[disabled]{opacity:.35}
 .vd{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}.vd button{border:0;background:none;color:var(--danger);font-size:1.2rem}
 .tabs{gap:5px;padding:5px}.tab{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:8px 2px;font-size:.78rem;line-height:1.25;text-align:center}.tab svg{width:1.3em;height:1.3em}
-.cd.mkv{background:#fbcfe8;color:#9d174d}.cd.mko{background:#fde68a;color:#92400e}
-:root[data-theme="dark"] .cd.mkv{background:#6b1d45;color:#fbcfe8}:root[data-theme="dark"] .cd.mko{background:#5c4410;color:#fde68a}
 .vt{background:color-mix(in srgb,var(--c) 13%,var(--card));color:color-mix(in srgb,var(--c) 72%,var(--ink));border:1.5px solid color-mix(in srgb,var(--c) 32%,transparent);opacity:1;box-shadow:none}
 .vt.sel{background:color-mix(in srgb,var(--c) 82%,#000);color:#fff;border-color:color-mix(in srgb,var(--c) 82%,#000);outline:0}
 .vt[disabled]{opacity:.45}
@@ -302,8 +300,15 @@ body .cd.sel{background:var(--tq);color:#04252a}
 #gopts .vt{padding:16px 10px;border-radius:16px;font-size:1.1rem;font-weight:900;color:var(--ink);border:2px solid var(--c);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 38%,var(--card)),color-mix(in srgb,var(--c) 14%,var(--card)))}
 #gopts .vt.sel{color:#0b2a24}
 /* أيام التقويم المقفولة لأنها في القسم التاني */
-.cd.used.mkv,.cd.used.mko{opacity:.8;cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:2px}
-.cd.mko{background:#fde68a;color:#92400e}
+.cd.used{opacity:.28;text-decoration:none;cursor:not-allowed;pointer-events:none}
+
+.salrow{display:flex;gap:8px;align-items:stretch}.salrow #sal{flex:1}.salrow .btn{flex:0 0 auto;padding:0 22px;font-size:1.1rem}
+.autorow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{flex:0 0 auto;width:58px;height:32px;border-radius:99px;border:2px solid var(--line);background:color-mix(in srgb,var(--mute) 30%,var(--card));position:relative;cursor:pointer;padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:inset-inline-start .2s}
+.sw[aria-checked="true"]{background:var(--tq,#20CDBB);border-color:var(--tq,#20CDBB)}
+.sw[aria-checked="true"]::after{inset-inline-start:28px}
+#vgrp{width:auto;padding:9px 16px;font-size:.92rem;border-radius:12px;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -344,8 +349,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
     <div id="ptitle" class="ptl"></div>
     <div class="card salcard" id="salcard">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><label for="sal" class="sallbl"><svg><use href="#i-wallet"/></svg>المرتب</label><button id="eye" class="eyeb" type="button"></button></div>
-      <input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا" enterkeyhint="done">
-      <button id="saldone" class="btn hide" type="button" style="margin-top:8px;width:100%">تم</button>
+      <div class="salrow"><input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا" enterkeyhint="done"><button id="saldone" class="btn" type="button">تم</button></div>
     </div>
     <div id="list"></div>
     <div class="btns">
@@ -369,6 +373,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
       <div id="rcf" class="hide" style="margin-top:12px;background:var(--soft);border-radius:12px;padding:12px"><div id="rtxt" style="font-weight:700;margin-bottom:10px"></div><div class="btns"><button class="btn" id="rok" type="button">تأكيد الاستعادة</button><button class="btn ghost cancel" id="rno" type="button">إلغاء</button></div></div>
     </div>
     <div class="card" id="synccard"><h3 style="margin:0 0 6px;font-size:1rem">المزامنة مع Google Drive</h3><div class="note" id="syncst" style="margin:0 0 10px;white-space:pre-line"></div><div class="btns" id="syncbtns"></div></div>
+    <div class="card" id="autocard"><div class="autorow"><div><h3 style="margin:0 0 4px;font-size:1rem">النقل التلقائي للأرشيف</h3><div class="note" id="autost" style="margin:0"></div></div><button id="autosw" class="sw" type="button" role="switch" aria-checked="false" aria-label="النقل التلقائي للأرشيف"></button></div></div>
     <div id="arch"></div>
   </section>
 </div>
@@ -399,7 +404,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div class="note" id="chint" style="margin:8px 0 0"></div>
   <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
-<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 13</p>
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 16</p>
 <div id="vsheet" class="sheet hide" style="z-index:30" role="dialog"><div class="panel">
   <h2>إضافة إجازة</h2>
   <label for="vdateBtn">التاريخ</label><input id="vdate" type="hidden"><button id="vdateBtn" class="dbig empty" type="button"></button>
@@ -419,11 +424,11 @@ body .cd.sel{background:var(--tq);color:#04252a}
 const OT_CONFIG=Object.assign({gclientId:""},window.OT_CONFIG||{});
 const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
 const DIV=210;
-let rows=[],salary="",archive=[],lastBackup="",hideSal=false,vac={g:"",a:21,c:7,days:[]};
+let rows=[],salary="",archive=[],lastBackup="",hideSal=false,autoArch=false,vac={g:"",a:21,c:7,days:[]};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-function load(){try{let d=JSON.parse(localStorage.getItem("otg_data")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal;if(d.vac&&Array.isArray(d.vac.days))vac=d.vac}}catch(e){}}
-function save(){try{localStorage.setItem("otg_data",JSON.stringify({rows,salary,archive,lastBackup,hideSal,vac}))}catch(e){}try{onSaved()}catch(e){}}
+function load(){try{let d=JSON.parse(localStorage.getItem("otg_data")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal;autoArch=!!d.autoArch;if(d.vac&&Array.isArray(d.vac.days))vac=d.vac}}catch(e){}}
+function save(){try{localStorage.setItem("otg_data",JSON.stringify({rows,salary,archive,lastBackup,hideSal,autoArch,vac}))}catch(e){}try{onSaved()}catch(e){}}
 const hrs=r=>{const t=TYPES[r.type];if(!t)return null;if(r.type==="اخرى"){const v=parseFloat(r.h);return isNaN(v)?null:v}return t.h};
 const money=(r,s)=>{const h=hrs(r),x=parseFloat(s);return(h===null||isNaN(x))?0:h*x/DIV};
 const dname=d=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"})}catch(e){return""}};
@@ -514,14 +519,16 @@ function addEntry(keep){
   if(vac.days.some(x=>x.d===$("newDate").value)){formErr("اليوم ده مسجّل إجازة، ومش ممكن يتسجّل إضافي",$("newDateBtn"));return}
   if(!nt){formErr("اختر نوع الإضافي",$("types"));return}
   if(nt==="اخرى"&&$("hrsIn").value===""){formErr("اكتب عدد الساعات",$("hrsIn"));$("hrsIn").focus();return}
+  const dv=$("newDate").value,nk=periodOf(dv).from;
+  if(autoArch)autoMove();
+  const K=rowKeys(),P=periodOf(ymd(new Date())).from;
+  if(autoArch){
+    if(nk>P){formErr("التاريخ ده خارج الفترة الحالية"+(new Date().getDate()<21?" (الفترة الجديدة بتبدأ يوم 21)":""),$("newDateBtn"));return}
+  }else if(K.length&&!K.includes(nk)){formErr("التاريخ خارج الفترة الحالية، انقل الفترة للأرشيف أولًا",$("newDateBtn"));return}
   rows=rows.filter(r=>r.date||r.type);
-  const e={date:$("newDate").value,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
-  const nk=periodOf(e.date).from,K=rowKeys();let note=null;
-  if(!K.length||K.includes(nk)){rows.push(e);save();renderList()}
-  else if(nk>K[K.length-1]){
-    const old=rows.filter(r=>r.date&&r.type),oldName=archiveRows(old,salary).join("» و«");
-    rows=[e];save();renderList();renderArch();
-    note=["اتنقلت للأرشيف","الفترة «"+oldName+"» انتقلت للأرشيف مباشرة، لأن اليوم اللي كتبته يتبع «"+periodOf(e.date).name+"». واليوم اتسجّل في فترة مستقلة جديدة."]}
+  const e={date:dv,type:nt};if(nt==="اخرى")e.h=$("hrsIn").value;
+  let note=null;
+  if(!autoArch||nk===P){rows.push(e);save();renderList()}
   else{const nm=archiveRows([e],salary);save();renderArch();note=["اتضاف للأرشيف","اليوم ده يخص «"+nm[0]+"» المحفوظة في الأرشيف، فاتضاف لها مباشرة."]}
   if(note)setTimeout(()=>ask(note[0],note[1],[{label:"تمام"}]),350)
   if(keep){setND("");pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
@@ -530,7 +537,7 @@ function addEntry(keep){
 Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
 $("types").addEventListener("click",clearErr);$("hrsIn").addEventListener("input",clearErr);
 const vacSet=()=>new Set(vac.days.map(x=>x.d));
-$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),new Set([...allDates(),...vacSet()]),vacSet(),"mkv","الأيام الوردية مسجّلة إجازة ومش ممكن تتسجّل إضافي.");
+$("newDateBtn").onclick=()=>openCal($("newDate").value,v=>setND(v),new Set([...allDates(),...vacSet()]));
 const PMN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DW=["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"];
 let cY,cM,cSel="",cCb=null,cUsed=new Set(),cMk=new Set(),cMc="",cMt="";
@@ -540,8 +547,8 @@ function renderCal(){
   $("cdow").innerHTML=DW.map((d,i)=>`<div class="${i===6?"fri":""}">${d}</div>`).join("");
   const off=(new Date(cY,cM,1).getDay()+1)%7,dim=new Date(cY,cM+1,0).getDate(),td=ymd(new Date());
   let h="";for(let i=0;i<off;i++)h+="<div></div>";
-  for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}${cMk.has(v)?" "+cMc:""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
-  $("cdays").innerHTML=h;$("chint").textContent=[cUsed.size?"الأيام الباهتة مسجّلة بالفعل ومش ممكن تتكرر.":"",cMk.size?cMt:""].filter(Boolean).join(" ");
+  for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
+  $("cdays").innerHTML=h;$("chint").textContent=[cUsed.size?"الأيام الباهتة مسجّلة قبل كده (إضافي أو إجازة أو أرشيف) ومش ممكن تتختار.":"",""].filter(Boolean).join(" ");
   $("cdays").querySelectorAll(".cd").forEach(b=>b.onclick=()=>pickDay(b.dataset.v));
 }
 function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
@@ -583,9 +590,9 @@ $("rf").onchange=e=>{
 $("rno").onclick=()=>{pend=null;$("rcf").classList.add("hide")};
 $("rok").onclick=()=>{
   if(!pend)return;
-  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;vac=pend.vac&&Array.isArray(pend.vac.days)?pend.vac:{g:"",a:21,c:7,days:[]};pend=null;
+  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;autoArch=!!pend.autoArch;vac=pend.vac&&Array.isArray(pend.vac.days)?pend.vac:{g:"",a:21,c:7,days:[]};pend=null;
   if(!rows.length)rows.push({date:"",type:""});
-  save();$("sal").value=salary;renderList();renderArch();renderVac();updLb();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
+  save();$("sal").value=salary;renderList();renderArch();renderVac();updLb();updAuto();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
 function allDates(ex){const d=new Set();rows.forEach((r,j)=>{if(j!==ex&&r.date)d.add(r.date)});archive.forEach(p=>p.rows.forEach(r=>{if(r.date)d.add(r.date)}));return d}
 const byDate=(a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99");
@@ -757,7 +764,7 @@ async function sendImage(p){
 /* ================= نسخ احتياطي + مزامنة سحابية ================= */
 let bnrOff=false;
 async function doBackup(){
-  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive,vac};
+  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive,vac,autoArch};
   const ok=await shareFile(JSON.stringify(data),"overtime-backup-"+ymd(new Date())+".json","application/json","text/plain",true);
   if(ok){lastBackup=ymd(new Date());save();updLb();updBnr()}
 }
@@ -779,7 +786,7 @@ function onSaved(){if(syOn()&&!applying){sy.dirty=true;saveSync();schedPush()}up
 function schedPush(){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(false),2500)}
 const canon=o=>Array.isArray(o)?"["+o.map(canon).join(",")+"]":(o&&typeof o==="object")?"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canon(o[k])).join(",")+"}":JSON.stringify(o);
 const hasData=()=>rows.some(r=>r.date||r.type)||archive.length>0||!!salary||vac.days.length>0;
-const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive,vac}));
+const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive,vac,autoArch}));
 const fmtT=i=>{try{return new Date(i).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return i}};
 function errAr(d,st){
   const m=String((d&&d.error&&(d.error.message||d.error))||(d&&d.message)||"");
@@ -858,7 +865,7 @@ function setSt(t){syStatus=t;updSync()}
 function applyRemote(remote){
   applying=true;
   const d=remote.data||{};
-  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];vac=d.vac&&Array.isArray(d.vac.days)?d.vac:{g:"",a:21,c:7,days:[]};
+  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];autoArch=!!d.autoArch;vac=d.vac&&Array.isArray(d.vac.days)?d.vac:{g:"",a:21,c:7,days:[]};
   archive.forEach(p=>p.rows.sort(byDate));
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();renderVac();
@@ -989,8 +996,18 @@ function archiveRows(list,sal){
   archive.sort((a,b)=>pOf(a).from.localeCompare(pOf(b).from));return names;
 }
 // salary "done" button
-{const sl=$("sal"),sd=$("saldone");sl.addEventListener("focus",()=>sd.classList.remove("hide"));sl.addEventListener("blur",()=>setTimeout(()=>sd.classList.add("hide"),200));
- sd.addEventListener("pointerdown",e=>e.preventDefault());sd.onclick=()=>{sl.blur();sd.classList.add("hide")};sl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sl.blur()}})}
+{const sl=$("sal"),sd=$("saldone");
+ sd.addEventListener("pointerdown",e=>e.preventDefault());sd.onclick=()=>{sl.blur();toast("تم حفظ المرتب")};sl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sl.blur()}})}
+// ---- auto archive (optional): on the 21st the finished period moves to the archive
+function updAuto(){$("autosw").setAttribute("aria-checked",autoArch?"true":"false");$("autost").textContent=autoArch?"مُفعّل: الفترة بتنتقل للأرشيف تلقائيًا يوم 21 من كل شهر.":"مُعطّل: الفترة بتفضل في الجدول لحد ما تحفظها في الأرشيف بنفسك."}
+function autoMove(){
+  if(!autoArch)return false;
+  const cur=periodOf(ymd(new Date())).from,isOld=r=>r.date&&r.type&&periodOf(r.date).from<cur,old=rows.filter(isOld);
+  if(!old.length)return false;
+  const nm=archiveRows(old,salary);rows=rows.filter(r=>!isOld(r));if(!rows.length)rows.push({date:"",type:""});
+  save();renderList();renderArch();updPT();toast("اتنقلت «"+nm.join("» و«")+"» للأرشيف تلقائيًا");return true}
+$("autosw").onclick=()=>{autoArch=!autoArch;save();updAuto();if(autoArch&&!autoMove())toast("تم تشغيل النقل التلقائي");else if(!autoArch)toast("تم إيقاف النقل التلقائي")};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoMove()});setInterval(autoMove,3600000);
 // ---- vacations
 const vnm=t=>t==="perm"?VT.perm.n:"إجازة "+VT[t].n;
 const VT={ann:{n:"اعتيادية",e:"🌴",c:"#72b38b",b:1},cas:{n:"عارضة",e:"⚡",c:"#e8ad6b",b:1},sick:{n:"مرضي",e:"🩺",c:"#ea7e7e"},perm:{n:"إجازة بإذن",e:"📝",c:"#7ca1f2"},abs:{n:"غياب",e:"⛔",c:"#a2acb8"}};
@@ -1002,7 +1019,7 @@ function renderVac(){
   const V=$("vac"),gl=vac.g==="none"?"بدون رصيد (من غير حدود)":vac.g?vac.a+" اعتيادية + "+vac.c+" عارضة":"لم يتم اختيار المجموعة";
   let h='<div class="vframe"><div class="vbar"></div><div class="card vin"><div class="vn"><button id="vnx" type="button">▶</button><h3>إجازات سنة '+vy+'</h3><button id="vpv" type="button">◀</button></div>';
   h+='<div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt bal" style="--c:'+T.c+'" ><span>'+T.e+' '+T.n+'</span>'+(l===null?'<b>'+u+'</b><small>يوم مستخدم</small>':'<b>'+l+'</b><small>يوم متبقي</small><small>استخدمت '+u+' من '+vlim(t)+'</small>')+'</div>'}).join("")+'</div>';
-  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span class="note" style="margin:0">المجموعة: '+gl+'</span><button class="btn ghost" id="vgrp" type="button">تغيير</button></div>';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span class="note" style="margin:0;font-weight:800;color:var(--ink)">المجموعة: '+gl+'</span></div><button class="btn" id="vgrp" type="button">⚙️ تغيير رصيد الإجازات</button>';
   h+='<div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#20CDBB" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b></button>'}).join("")+'</div>';
   if(vsel){const L=(vsel==="all"?vin(vy):vin(vy,vsel)).sort((a,b)=>a.d.localeCompare(b.d));h+='<div style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">'+(vsel==="all"?"كل الإجازات":VT[vsel].n)+'</h3>'+(L.length?L.map(x=>'<div class="vd" style="--c:'+VT[x.t].c+'"><span>'+dname(x.d)+" "+dfull(x.d)+(vsel==="all"?" · "+VT[x.t].e+" "+VT[x.t].n:"")+'</span><button data-d="'+x.d+'" type="button" aria-label="حذف">×</button></div>').join(""):'<div class="note">لا توجد أيام.</div>')+'</div>'}
   h+='</div><button class="btn" id="vadd" type="button" style="width:100%"><svg><use href="#i-plus"/></svg>إضافة إجازة</button></div>';
@@ -1022,7 +1039,7 @@ const otSet=()=>{const d=new Set();rows.forEach(r=>{if(r.date&&r.type)d.add(r.da
 function removeOT(d){let t=null;rows=rows.filter(r=>{if(r.date===d&&r.type){t=r.type;return false}return true});
   archive.forEach(p=>{const n=p.rows.length;p.rows=p.rows.filter(r=>r.date!==d);if(p.rows.length!==n){t=t||"x";p.total=p.rows.reduce((a,r)=>a+(+r.m||0),0)}});
   archive=archive.filter(p=>p.rows.length);if(!rows.length)rows.push({date:"",type:""});return t}
-$("vdateBtn").onclick=()=>openCal($("vdate").value,setVD,new Set([...vacSet(),...otSet()]),otSet(),"mko","الأيام الذهبية مسجّلة إضافي ومش ممكن تتسجّل إجازة.");
+$("vdateBtn").onclick=()=>openCal($("vdate").value,setVD,new Set([...vacSet(),...otSet()]));
 function openV(){vtp="";setVD(ymd(new Date()));$("vsheet").classList.remove("hide")}
 $("vcancel").onclick=()=>$("vsheet").classList.add("hide");
 $("vsave").onclick=()=>{const d=$("vdate").value;
@@ -1043,7 +1060,7 @@ $("gok").onclick=()=>{if(!gsel){toast("اختر المجموعة");return}
 $("t4").onclick=()=>show(4);
 loadSync();
 load();archive.forEach(p=>p.rows.sort(byDate));if(!rows.length)rows.push({date:"",type:""});
-$("sal").value=salary;renderList();renderArch();renderVac();updLb();applySal();updPT();
+$("sal").value=salary;renderList();renderArch();renderVac();updLb();applySal();updPT();updAuto();autoMove();
 applyTheme();applySum();updSync();updBnr();show(1);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(updPst).catch(updPst)}catch(e){updPst()}
 if(syOn()){loadGis().catch(()=>{});syncNow(false)}
 if("serviceWorker" in navigator){const regSW=()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{if(r.active)r.active.postMessage("check")}).catch(()=>{});document.readyState==="complete"?regSW():window.addEventListener("load",regSW)}
