@@ -335,6 +335,38 @@ details.arch summary{display:block}
 .lockscr .btn{width:100%;max-width:320px}.lockscr .btn.ghost{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}
 .lkmsg{min-height:1.3em;font-weight:800;color:#fde68a}.lknote{max-width:320px;font-size:.78rem;opacity:.8;margin:6px 0 0}
 .lkchk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:800}.lkchk input{width:22px;height:22px}
+
+/* ===== إجازاتي: كروت أصغر ===== */
+.vframe .vt.bal{padding:8px 12px;gap:0}
+.vframe .vt.bal>span{font-size:1rem}
+.vt.bal .bl{display:flex;align-items:baseline;gap:6px}
+.vframe .vt.bal .bl b{font-size:1.8rem;line-height:1.1}
+.vt.bal .bl i{font-style:normal;font-weight:800;font-size:.9rem;color:var(--ink)}
+.vt.bal .bu{font-weight:800;font-size:.88rem;color:var(--ink);opacity:.9}
+.vframe button.vt{padding:8px 10px;border-radius:15px}
+.vframe button.vt>span{font-size:.95rem}
+.vframe button.vt b{font-size:1.75rem;line-height:1.1}
+.vframe button.vt small{font-size:.78rem}
+/* شيت إضافة إجازة: كل الأيقونات بحجم واحد */
+#vtypes .vt span.ve{font-size:1.5rem;line-height:1}
+#vtypes .vt{min-height:58px}
+#vtypes .vt:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+/* ===== قفل التطبيق: شكل داخلي ===== */
+.lkhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.lkhead h2{margin:0 0 2px}
+.lkbadge{flex:none;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:1.7rem;background:linear-gradient(135deg,#20CDBB,#0f766e);box-shadow:0 6px 14px rgba(15,118,110,.35)}
+.lkst{display:inline-block;font-weight:800;font-size:.85rem;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--mute) 22%,var(--card));color:var(--ink)}
+.lkst.on{background:color-mix(in srgb,#72b38b 45%,var(--card))}
+.lktiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lkt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 8px;border-radius:18px;border:2px solid var(--c);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 34%,var(--card)),color-mix(in srgb,var(--c) 10%,var(--card)));font:inherit;font-weight:900;font-size:1rem;color:var(--ink);cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 25%,transparent)}
+.lkt:active{transform:scale(.97)}.lkt .lki{font-size:2rem;line-height:1}
+.lkt.off{grid-column:1/-1;flex-direction:row;gap:10px;padding:12px}.lkt.off .lki{font-size:1.5rem}
+.lkft{font-weight:900;font-size:1.05rem;margin-bottom:6px;color:var(--ink)}
+.pwf{position:relative;width:100%}
+.pin{width:100%;direction:ltr;text-align:center;font-size:1.6rem;font-weight:900;letter-spacing:.4em;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:lining-nums;padding:12px 46px;box-sizing:border-box}
+.pin::placeholder{letter-spacing:0;font-size:.95rem;font-weight:600}
+.pwf .eyp{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.25rem;cursor:pointer;padding:6px;line-height:1}
+.lockscr .pwf{max-width:320px}
 </style>
 </head>
 <body>
@@ -430,18 +462,25 @@ details.arch summary{display:block}
   <div class="note" id="chint" style="margin:8px 0 0"></div>
   <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
-<div id="lockscr" class="lockscr" role="dialog" aria-label="التطبيق مقفول"><div class="lkico">🔒</div><h2>التطبيق مقفول</h2><input id="lkpw" type="password" autocomplete="off" placeholder="كلمة المرور" enterkeyhint="go"><div id="lkmsg" class="lkmsg"></div><button class="btn" id="lkgo" type="button">فتح</button><button class="btn ghost hide" id="lkbio" type="button">🔐 فتح بالبصمة</button><p class="lknote">لو نسيت كلمة المرور لازم تمسح بيانات الموقع من المتصفح، وده هيمسح كل بيانات التطبيق اللي مش محفوظة في نسخة احتياطية.</p></div>
-<div id="lksheet" class="sheet hide" style="z-index:60" role="dialog"><div class="panel">
-  <h2>قفل التطبيق</h2>
-  <div class="note" id="lkstate"></div>
-  <div id="lkoldw" class="hide"><label for="lkold">كلمة المرور الحالية</label><input id="lkold" type="password" autocomplete="off"></div>
-  <label for="lkp1" id="lkp1l">كلمة مرور جديدة (4 حروف أو أرقام على الأقل)</label><input id="lkp1" type="password" autocomplete="off">
-  <label for="lkp2">تأكيد كلمة المرور</label><input id="lkp2" type="password" autocomplete="off">
-  <label class="lkchk hide" id="lkbiow"><input id="lkbioc" type="checkbox"> فتح ببصمة الهاتف (أو قفل الشاشة)</label>
-  <div id="lkerr" class="dupmsg hide"></div>
-  <div class="btns" style="margin-top:14px"><button class="btn" id="lksave" type="button">تفعيل القفل</button><button class="btn ghost hide" id="lkoff" type="button">إيقاف القفل</button><button class="btn ghost cancel" id="lkclose" type="button">إغلاق</button></div>
+<div id="lockscr" class="lockscr" role="dialog" aria-label="التطبيق مقفول"><div class="lkico">🔒</div><h2>التطبيق مقفول</h2><div class="pwf"><input id="lkpw" class="pin" type="password" dir="ltr" lang="en" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="كلمة المرور" enterkeyhint="go"></div><div id="lkmsg" class="lkmsg"></div><button class="btn" id="lkgo" type="button">فتح</button><button class="btn ghost hide" id="lkbio" type="button">🔐 فتح بالبصمة</button><p class="lknote">لو نسيت كلمة المرور لازم تمسح بيانات الموقع من المتصفح، وده هيمسح كل بيانات التطبيق اللي مش محفوظة في نسخة احتياطية.</p></div>
+<div id="lksheet" class="sheet hide" style="z-index:60" role="dialog"><div class="panel lkpanel">
+  <div class="lkhead"><div class="lkbadge">🔒</div><div><h2>قفل التطبيق</h2><div id="lkstate" class="lkst"></div></div></div>
+  <div id="lkmanage" class="hide"><div class="lktiles">
+    <button id="lkt-pw" class="lkt" style="--c:#7ca1f2" type="button"><span class="lki">🔑</span>تغيير كلمة المرور</button>
+    <button id="lkt-bio" class="lkt" style="--c:#72b38b" type="button"><span class="lki">👆</span><span id="lkbiot">البصمة</span></button>
+    <button id="lkt-off" class="lkt off" style="--c:#ea7e7e" type="button"><span class="lki">🔓</span>إيقاف القفل</button>
+  </div></div>
+  <div id="lkform" class="hide">
+    <div class="lkft" id="lkft"></div>
+    <div id="lkoldw"><label>كلمة المرور الحالية</label><div class="pwf"><input id="lkold" class="pin" type="password" dir="ltr" lang="en" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder=""></div></div>
+    <div id="lknew"><label>كلمة المرور الجديدة (أرقام فقط، من 4 لـ 12 رقم)</label><div class="pwf"><input id="lkp1" class="pin" type="password" dir="ltr" lang="en" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder=""></div><label>تأكيد كلمة المرور</label><div class="pwf"><input id="lkp2" class="pin" type="password" dir="ltr" lang="en" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder=""></div></div>
+    <label class="lkchk hide" id="lkbiow"><input id="lkbioc" type="checkbox"> فتح ببصمة الهاتف (أو قفل الشاشة)</label>
+    <div id="lkerr" class="dupmsg hide"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="lksave" type="button">حفظ</button><button class="btn ghost" id="lkback" type="button">رجوع</button></div>
+  </div>
+  <div class="btns" style="margin-top:12px" id="lkclosew"><button class="btn ghost cancel" id="lkclose" type="button" style="width:100%">إغلاق</button></div>
 </div></div>
-<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 17</p>
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 18</p>
 <div id="vsheet" class="sheet hide" style="z-index:30" role="dialog"><div class="panel">
   <h2>إضافة إجازة</h2>
   <label for="vdateBtn">التاريخ</label><input id="vdate" type="hidden"><button id="vdateBtn" class="dbig empty" type="button"></button>
@@ -1057,9 +1096,9 @@ const vleft=(y,t)=>{const l=vlim(t);return l===null?null:Math.max(0,l-vin(y,t).l
 function renderVac(){
   const V=$("vac"),gl=vac.g==="none"?"بدون رصيد (من غير حدود)":vac.g?vac.a+" اعتيادية + "+vac.c+" عارضة":"لم يتم اختيار المجموعة";
   let h='<div class="vframe"><div class="vbar"></div><div class="card vin"><div class="vn"><button id="vnx" type="button">▶</button><h3>إجازات سنة '+vy+'</h3><button id="vpv" type="button">◀</button></div>';
-  h+='<div class="vh">رصيدك السنوي والمتبقي منه</div><div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt bal" style="--c:'+T.c+'"><span>'+T.e+' '+T.n+'</span>'+(l===null?'<b>'+u+'</b><small>المستخدم</small><small>الرصيد: غير محدود</small>':'<b>'+l+'</b><small>المتبقي</small><small>الرصيد: '+vlim(t)+' · المستخدم: '+u+'</small>')+'</div>'}).join("")+'</div>';
+  h+='<div class="vh">الرصيد المتبقي</div><div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt bal" style="--c:'+T.c+'"><span>'+T.e+' '+T.n+'</span>'+(l===null?'<div class="bl"><b>'+u+'</b><i>يوم مستخدم</i></div>':'<div class="bl"><b>'+l+'</b><i>يوم متبقي</i></div><div class="bu">مستخدم '+u+'</div>')+'</div>'}).join("")+'</div>';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span class="note" style="margin:0;font-weight:800;color:var(--ink)">المجموعة: '+gl+'</span></div><button class="btn" id="vgrp" type="button">⚙️ تغيير رصيد الإجازات</button>';
-  h+='<div class="vh">الإجازات المسجّلة (اضغط على نوع لعرض أيامه)</div><div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#20CDBB" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b><small>يوم</small></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b><small>يوم</small></button>'}).join("")+'</div>';
+  h+='<div class="vh">الإجازات المسجّلة</div><div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#20CDBB" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b><small>يوم</small></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b><small>يوم</small></button>'}).join("")+'</div>';
   if(vsel){const L=(vsel==="all"?vin(vy):vin(vy,vsel)).sort((a,b)=>a.d.localeCompare(b.d));h+='<div style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">'+(vsel==="all"?"كل الإجازات":VT[vsel].n)+'</h3>'+(L.length?L.map(x=>'<div class="vd" style="--c:'+VT[x.t].c+'"><span>'+dname(x.d)+" "+dfull(x.d)+(vsel==="all"?" · "+VT[x.t].e+" "+VT[x.t].n:"")+'</span><button data-d="'+x.d+'" type="button" aria-label="حذف">×</button></div>').join(""):'<div class="note">لا توجد أيام.</div>')+'</div>'}
   h+='</div><button class="btn" id="vadd" type="button" style="width:100%"><svg><use href="#i-plus"/></svg>إضافة إجازة</button></div>';
   V.innerHTML=h;
@@ -1119,8 +1158,9 @@ async function bioAuth(id){await navigator.credentials.get({publicKey:{challenge
 // ----- lock screen
 let fails=0,until=0,busy=false;
 const msg=t=>{$("lkmsg").textContent=t||""};
+function kb(L){const n=!!(L&&L.n);$("lkpw").inputMode=n?"numeric":"text";$("lkpw").dataset.num=n?"1":"0";$("lkpw").placeholder=n?"اكتب الأرقام":"كلمة المرور"}
 function unlock(){document.documentElement.classList.remove("locked");$("lkpw").value="";msg("");fails=0}
-function lock(){const L=getL();if(!L)return;document.documentElement.classList.add("locked");$("lkpw").value="";msg("");$("lkbio").classList.toggle("hide",!L.bio);if(L.bio)setTimeout(tryBio,300)}
+function lock(){const L=getL();if(!L)return;kb(L);document.documentElement.classList.add("locked");$("lkpw").value="";msg("");$("lkbio").classList.toggle("hide",!L.bio);if(L.bio)setTimeout(tryBio,300)}
 async function tryBio(){const L=getL();if(!L||!L.bio||busy||document.hidden)return;busy=true;try{await bioAuth(L.bio);unlock()}catch(e){}busy=false}
 async function tryPw(){const L=getL();if(!L)return unlock();
   if(Date.now()<until)return msg("حاول تاني بعد "+Math.ceil((until-Date.now())/1000)+" ثانية");
@@ -1130,27 +1170,39 @@ async function tryPw(){const L=getL();if(!L)return unlock();
   fails++;$("lkpw").value="";if(fails>=5){until=Date.now()+30000;fails=0;msg("محاولات كتير غلط. استنى 30 ثانية.")}else msg("كلمة المرور غلط")}
 $("lkgo").onclick=tryPw;$("lkpw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw()});$("lkbio").onclick=tryBio;
 let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(getL()&&away&&Date.now()-away>AWAY){lock()}});
-if(getL()){$("lkbio").classList.toggle("hide",!getL().bio);if(getL().bio)setTimeout(tryBio,400)}
+if(getL()){kb(getL());$("lkbio").classList.toggle("hide",!getL().bio);if(getL().bio)setTimeout(tryBio,400)}
 // ----- settings sheet
-const err=t=>{const e=$("lkerr");e.textContent=t||"";e.classList.toggle("hide",!t)};
-async function openS(){err("");["lkold","lkp1","lkp2"].forEach(i=>$(i).value="");const L=getL(),can=secure()&&await bioOK();
-  $("lkoldw").classList.toggle("hide",!L);$("lkoff").classList.toggle("hide",!L);$("lkbiow").classList.toggle("hide",!can);$("lkbioc").checked=!!(L&&L.bio);
-  $("lkstate").textContent=L?"القفل مفعّل"+(L.bio?" (كلمة مرور + بصمة).":" (كلمة مرور)."):"القفل مش مفعّل. اختار كلمة مرور، وتقدر تضيف البصمة لو الهاتف بيدعمها.";
-  $("lkp1l").textContent=L?"كلمة مرور جديدة (سيبها فاضية لو مش عايز تغيّرها)":"كلمة مرور جديدة (4 حروف أو أرقام على الأقل)";
-  $("lksave").textContent=L?"حفظ التعديلات":"تفعيل القفل";$("lksheet").classList.remove("hide")}
+const err=t=>{const e=$("lkerr");e.textContent=t||"";e.classList.toggle("hide",!t)},sh=(id,on)=>$(id).classList.toggle("hide",!on);
+let mode="",canBio=false;
+document.querySelectorAll(".pwf").forEach(w=>{const i=w.querySelector("input"),b=document.createElement("button");b.type="button";b.className="eyp";b.textContent="👁";b.setAttribute("aria-label","إظهار/إخفاء الأرقام");b.onclick=()=>{i.type=i.type==="password"?"text":"password"};w.appendChild(b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("pin")&&t.dataset.num!=="0"){const v=t.value.replace(/\D/g,"");if(v!==t.value)t.value=v}});
+$("lkpw").dataset.num="0";
+function setMode(m){mode=m;err("");["lkold","lkp1","lkp2"].forEach(i=>{$(i).value="";$(i).type="password"});$("lkbioc").checked=false;
+  sh("lkmanage",false);sh("lkform",true);sh("lkclosew",false);
+  sh("lkoldw",m!=="setup");sh("lknew",m==="setup"||m==="pw");sh("lkbiow",m==="setup"&&canBio);
+  const L=getL();
+  $("lkft").textContent={setup:"اختار كلمة مرور من أرقام",pw:"تغيير كلمة المرور",bio:L&&L.bio?"إيقاف فتح البصمة":"تفعيل فتح البصمة",off:"إيقاف قفل التطبيق"}[m];
+  $("lksave").textContent={setup:"تفعيل القفل",pw:"حفظ كلمة المرور",bio:L&&L.bio?"إيقاف البصمة":"تفعيل البصمة",off:"إيقاف القفل"}[m]}
+function manage(){const L=getL();sh("lkform",false);sh("lkclosew",true);sh("lkmanage",!!L);
+  $("lkstate").textContent=L?"القفل مفعّل"+(L.bio?" · كلمة مرور + بصمة":" · كلمة مرور"):"القفل مش مفعّل";$("lkstate").classList.toggle("on",!!L);
+  sh("lkt-bio",canBio||!!(L&&L.bio));$("lkbiot").textContent=L&&L.bio?"إيقاف البصمة":"تفعيل البصمة"}
+async function openS(){canBio=secure()&&await bioOK();manage();if(!getL())setMode("setup");$("lksheet").classList.remove("hide")}
 $("lockb").onclick=()=>{if(!secure())return toast("القفل محتاج فتح التطبيق من رابط آمن (https)");openS()};
 $("lkclose").onclick=()=>$("lksheet").classList.add("hide");
-$("lksave").onclick=async()=>{err("");const L=getL(),p1=$("lkp1").value,p2=$("lkp2").value;
+$("lkt-pw").onclick=()=>setMode("pw");$("lkt-bio").onclick=()=>setMode("bio");$("lkt-off").onclick=()=>setMode("off");
+$("lkback").onclick=()=>{if(getL())manage();else $("lksheet").classList.add("hide")};
+$("lksave").onclick=async()=>{err("");const L=getL();
   try{
-    if(L&&!(await check($("lkold").value,L)))return err("كلمة المرور الحالية غلط");
-    let h=L&&L.h,s=L&&L.s;
-    if(!L||p1){if(p1.length<4)return err("كلمة المرور لازم تكون 4 حروف أو أرقام على الأقل");if(p1!==p2)return err("كلمة المرور والتأكيد مش متطابقين");const salt=rnd(16);s=b64(salt);h=await hash(p1,salt)}
-    let bio="",note="";
-    if(!$("lkbiow").classList.contains("hide")&&$("lkbioc").checked){bio=L&&L.bio||"";if(!bio){try{bio=await bioReg()}catch(e){note=" (البصمة ما اتفعّلتش)"}}}
-    setL({h,s,bio});$("lksheet").classList.add("hide");toast((L?"تم حفظ التعديلات":"تم تفعيل القفل")+note)
+    if(mode!=="setup"&&!(await check($("lkold").value,L)))return err("كلمة المرور الحالية غلط");
+    if(mode==="setup"||mode==="pw"){const p1=$("lkp1").value,p2=$("lkp2").value;
+      if(!/^\d{4,12}$/.test(p1))return err("كلمة المرور لازم تكون أرقام فقط، من 4 لـ 12 رقم");
+      if(p1!==p2)return err("كلمة المرور والتأكيد مش متطابقين");
+      const salt=rnd(16),h=await hash(p1,salt);let bio=L&&L.bio||"",note="";
+      if(mode==="setup"&&$("lkbioc").checked){try{bio=await bioReg()}catch(e){note=" (البصمة ما اتفعّلتش)"}}
+      setL({h,s:b64(salt),bio,n:1});$("lksheet").classList.add("hide");toast((mode==="setup"?"تم تفعيل القفل":"تم تغيير كلمة المرور")+note)}
+    else if(mode==="bio"){if(L.bio){setL({...L,bio:""});toast("تم إيقاف البصمة")}else{let id="";try{id=await bioReg()}catch(e){}if(!id)return err("تعذّر تفعيل البصمة على الجهاز ده");setL({...L,bio:id});toast("تم تفعيل البصمة")}$("lksheet").classList.add("hide")}
+    else if(mode==="off"){setL(null);$("lksheet").classList.add("hide");toast("تم إيقاف القفل")}
   }catch(e){err("حصلت مشكلة، حاول تاني")}};
-$("lkoff").onclick=async()=>{err("");const L=getL();if(!L)return;
-  try{if(!(await check($("lkold").value,L)))return err("اكتب كلمة المرور الحالية الأول");setL(null);$("lksheet").classList.add("hide");toast("تم إيقاف القفل")}catch(e){err("حصلت مشكلة، حاول تاني")}};
 })();
 </script>
 </body>
