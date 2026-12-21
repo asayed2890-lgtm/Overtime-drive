@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>try{if(localStorage.getItem("otg_lock"))document.documentElement.classList.add("locked")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
@@ -309,6 +310,31 @@ body .cd.sel{background:var(--tq);color:#04252a}
 .sw[aria-checked="true"]{background:var(--tq,#20CDBB);border-color:var(--tq,#20CDBB)}
 .sw[aria-checked="true"]::after{inset-inline-start:28px}
 #vgrp{width:auto;padding:9px 16px;font-size:.92rem;border-radius:12px;margin:0 0 12px}
+
+/* ===== أرشيف ملوّن ===== */
+details.arch{--pc:#20CDBB;border:2px solid color-mix(in srgb,var(--pc) 75%,transparent);border-inline-start:9px solid var(--pc);border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 22%,var(--card)),color-mix(in srgb,var(--pc) 5%,var(--card)));box-shadow:0 6px 18px color-mix(in srgb,var(--pc) 24%,transparent)}
+details.arch summary{display:block}
+.ahd{display:flex;align-items:center;gap:9px}.ahd h3{flex:1;margin:0;font-size:1.2rem;font-weight:900;color:var(--ink)}
+.adot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 30%,transparent)}
+.chev{font-size:1.4rem;font-weight:900;color:var(--pc);transition:transform .2s;line-height:1}details[open] .chev{transform:rotate(180deg)}
+.adates{margin:9px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--pc) 24%,var(--card));font-weight:700;font-size:.92rem;color:var(--ink)}.adates b{font-weight:900}
+.astats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ast{background:var(--pc);border-radius:14px;padding:9px 12px;color:#0b2a24;box-shadow:0 3px 8px color-mix(in srgb,var(--pc) 35%,transparent)}
+.ast small{display:block;font-size:.88rem;font-weight:800;color:#0b2a24;opacity:.85}.ast b{display:block;font-size:1.65rem;font-weight:900;line-height:1.2;color:#0b2a24}
+.asal{margin-top:8px;font-size:.85rem;font-weight:700;color:var(--mute)}
+.arch .chips{margin-top:12px}
+/* ===== شروحات الإجازات + إحصائيات أصغر ===== */
+.vh{display:flex;align-items:center;gap:7px;font-weight:900;font-size:.95rem;color:var(--ink);margin:12px 2px 8px}.vh::before{content:"";width:5px;height:16px;border-radius:3px;background:var(--tq,#20CDBB)}
+.vframe .vt.bal small{font-size:.8rem}
+.tiles{gap:8px}.tile{padding:8px 10px;gap:8px;border-radius:12px}.tile .te{font-size:1.3rem}.tile .un{font-size:.9rem;font-weight:800;color:#fff}.tile .th{margin-top:-4px}
+/* ===== قفل التطبيق ===== */
+.lockscr{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(160deg,#0f766e,#0b2a6b);color:#fff;text-align:center}
+.locked #lockscr{display:flex}
+.lockscr .lkico{font-size:3rem}.lockscr h2{margin:0;font-size:1.4rem}
+.lockscr input{width:100%;max-width:320px;font-size:1.2rem;text-align:center;padding:14px;border-radius:14px;border:0;background:#fff;color:#12302b}
+.lockscr .btn{width:100%;max-width:320px}.lockscr .btn.ghost{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}
+.lkmsg{min-height:1.3em;font-weight:800;color:#fde68a}.lknote{max-width:320px;font-size:.78rem;opacity:.8;margin:6px 0 0}
+.lkchk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:800}.lkchk input{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -333,7 +359,7 @@ body .cd.sel{background:var(--tq);color:#04252a}
 </defs></svg>
 <div class="wrap">
   <div class="hero">
-    <div class="herohead"><h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1><button id="thm" class="thmb" type="button" aria-label="تبديل المظهر"></button></div>
+    <div class="herohead"><h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1><div style="display:flex;gap:8px"><button id="lockb" class="thmb" type="button" aria-label="قفل التطبيق" style="font-size:1.05rem">🔒</button><button id="thm" class="thmb" type="button" aria-label="تبديل المظهر"></button></div></div>
     <div class="hrow"><div><div class="sub">إجمالي الساعات</div><div class="big" id="htotal">0</div></div><div><div class="sub">إجمالي المبلغ</div><div class="big" id="total">0.00</div></div></div>
     <div class="pctline" id="pct"></div>
   </div>
@@ -349,14 +375,15 @@ body .cd.sel{background:var(--tq);color:#04252a}
     <div id="ptitle" class="ptl"></div>
     <div class="card salcard" id="salcard">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><label for="sal" class="sallbl"><svg><use href="#i-wallet"/></svg>المرتب</label><button id="eye" class="eyeb" type="button"></button></div>
-      <div class="salrow"><input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا" enterkeyhint="done"><button id="saldone" class="btn" type="button">تم</button></div>
+      <div class="salrow"><input id="sal" type="text" inputmode="decimal" autocomplete="off" placeholder="اكتب المرتب هنا" enterkeyhint="done"><button id="saldone" class="btn hide" type="button">تم</button></div>
     </div>
     <div id="list"></div>
     <div class="btns">
       <button class="btn ghost" id="add" type="button"><svg><use href="#i-plus"/></svg>إضافة يوم</button>
       <button class="btn" id="close" type="button"><svg><use href="#i-save"/></svg>حفظ الفترة في الأرشيف</button>
     </div>
-    <p class="note">عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة.</p>
+    <p class="note" id="closenote">عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة.</p>
+    <div class="card" id="autocard"><div class="autorow"><div><h3 style="margin:0 0 4px;font-size:1rem">النقل التلقائي للأرشيف</h3><div class="note" id="autost" style="margin:0"></div></div><button id="autosw" class="sw" type="button" role="switch" aria-checked="false" aria-label="النقل التلقائي للأرشيف"></button></div></div>
   </section>
 
   <section id="p4" class="hide"><div id="vac"></div></section>
@@ -373,7 +400,6 @@ body .cd.sel{background:var(--tq);color:#04252a}
       <div id="rcf" class="hide" style="margin-top:12px;background:var(--soft);border-radius:12px;padding:12px"><div id="rtxt" style="font-weight:700;margin-bottom:10px"></div><div class="btns"><button class="btn" id="rok" type="button">تأكيد الاستعادة</button><button class="btn ghost cancel" id="rno" type="button">إلغاء</button></div></div>
     </div>
     <div class="card" id="synccard"><h3 style="margin:0 0 6px;font-size:1rem">المزامنة مع Google Drive</h3><div class="note" id="syncst" style="margin:0 0 10px;white-space:pre-line"></div><div class="btns" id="syncbtns"></div></div>
-    <div class="card" id="autocard"><div class="autorow"><div><h3 style="margin:0 0 4px;font-size:1rem">النقل التلقائي للأرشيف</h3><div class="note" id="autost" style="margin:0"></div></div><button id="autosw" class="sw" type="button" role="switch" aria-checked="false" aria-label="النقل التلقائي للأرشيف"></button></div></div>
     <div id="arch"></div>
   </section>
 </div>
@@ -404,7 +430,18 @@ body .cd.sel{background:var(--tq);color:#04252a}
   <div class="note" id="chint" style="margin:8px 0 0"></div>
   <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
-<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 16</p>
+<div id="lockscr" class="lockscr" role="dialog" aria-label="التطبيق مقفول"><div class="lkico">🔒</div><h2>التطبيق مقفول</h2><input id="lkpw" type="password" autocomplete="off" placeholder="كلمة المرور" enterkeyhint="go"><div id="lkmsg" class="lkmsg"></div><button class="btn" id="lkgo" type="button">فتح</button><button class="btn ghost hide" id="lkbio" type="button">🔐 فتح بالبصمة</button><p class="lknote">لو نسيت كلمة المرور لازم تمسح بيانات الموقع من المتصفح، وده هيمسح كل بيانات التطبيق اللي مش محفوظة في نسخة احتياطية.</p></div>
+<div id="lksheet" class="sheet hide" style="z-index:60" role="dialog"><div class="panel">
+  <h2>قفل التطبيق</h2>
+  <div class="note" id="lkstate"></div>
+  <div id="lkoldw" class="hide"><label for="lkold">كلمة المرور الحالية</label><input id="lkold" type="password" autocomplete="off"></div>
+  <label for="lkp1" id="lkp1l">كلمة مرور جديدة (4 حروف أو أرقام على الأقل)</label><input id="lkp1" type="password" autocomplete="off">
+  <label for="lkp2">تأكيد كلمة المرور</label><input id="lkp2" type="password" autocomplete="off">
+  <label class="lkchk hide" id="lkbiow"><input id="lkbioc" type="checkbox"> فتح ببصمة الهاتف (أو قفل الشاشة)</label>
+  <div id="lkerr" class="dupmsg hide"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="lksave" type="button">تفعيل القفل</button><button class="btn ghost hide" id="lkoff" type="button">إيقاف القفل</button><button class="btn ghost cancel" id="lkclose" type="button">إغلاق</button></div>
+</div></div>
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 17</p>
 <div id="vsheet" class="sheet hide" style="z-index:30" role="dialog"><div class="panel">
   <h2>إضافة إجازة</h2>
   <label for="vdateBtn">التاريخ</label><input id="vdate" type="hidden"><button id="vdateBtn" class="dbig empty" type="button"></button>
@@ -424,11 +461,11 @@ body .cd.sel{background:var(--tq);color:#04252a}
 const OT_CONFIG=Object.assign({gclientId:""},window.OT_CONFIG||{});
 const TYPES={"سهرة نهاري":{h:4.725,c:"#2563eb",e:"🌤️"},"سهرة مسائي":{h:7.475,c:"#7c3aed",e:"🌙"},"يوم اضافي صباحي":{h:23,c:"#d97706",e:"☀️"},"يوم اضافي مسائي":{h:25,c:"#dc2626",e:"🌆"},"مبيت":{h:25.8,c:"#15803d",e:"🛏️"},"اخرى":{h:null,c:"#475569",e:"✏️"}};
 const DIV=210;
-let rows=[],salary="",archive=[],lastBackup="",hideSal=false,autoArch=false,vac={g:"",a:21,c:7,days:[]};
+let rows=[],salary="",archive=[],lastBackup="",hideSal=false,autoArch=true,vac={g:"",a:21,c:7,days:[]};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-function load(){try{let d=JSON.parse(localStorage.getItem("otg_data")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal;autoArch=!!d.autoArch;if(d.vac&&Array.isArray(d.vac.days))vac=d.vac}}catch(e){}}
-function save(){try{localStorage.setItem("otg_data",JSON.stringify({rows,salary,archive,lastBackup,hideSal,autoArch,vac}))}catch(e){}try{onSaved()}catch(e){}}
+function load(){try{let d=JSON.parse(localStorage.getItem("otg_data")||"null");if(d){rows=d.rows||[];salary=d.salary||"";archive=d.archive||[];lastBackup=d.lastBackup||"";hideSal=!!d.hideSal;autoArch=d.aa!==false;if(d.vac&&Array.isArray(d.vac.days))vac=d.vac}}catch(e){}}
+function save(){try{localStorage.setItem("otg_data",JSON.stringify({rows,salary,archive,lastBackup,hideSal,aa:autoArch,vac}))}catch(e){}try{onSaved()}catch(e){}}
 const hrs=r=>{const t=TYPES[r.type];if(!t)return null;if(r.type==="اخرى"){const v=parseFloat(r.h);return isNaN(v)?null:v}return t.h};
 const money=(r,s)=>{const h=hrs(r),x=parseFloat(s);return(h===null||isNaN(x))?0:h*x/DIV};
 const dname=d=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"})}catch(e){return""}};
@@ -470,23 +507,25 @@ function totals(){
   const fh=document.querySelector(".fh"),fm=document.querySelector(".fm");
   if(fh)fh.textContent=nh(S.hours);if(fm)fm.textContent=fmt(S.total);
   const hb={};snap().forEach(r=>{if(r.type)hb[r.type]=(hb[r.type]||0)+(r.h||0)});
-  $("sum").innerHTML=`<div class="card"><h3 style="margin:0 0 12px;font-size:1rem">إحصائيات الفترة الحالية</h3><div class="tiles">${Object.keys(TYPES).filter(k=>S.counts[k]>0).map(k=>`<div class="tile" style="--c:${TYPES[k].c};${S.counts[k]?"":"opacity:.72"}"><span class="te">${TYPES[k].e}</span><div><small>${k}</small><b>${S.counts[k]||0}</b></div><small class="th">${nh(hb[k])} ساعة</small></div>`).join("")||'<div class="note">لا توجد أيام</div>'}</div></div>`;
+  $("sum").innerHTML=`<div class="card"><h3 style="margin:0 0 4px;font-size:1rem">إحصائيات الفترة الحالية</h3><div class="note" style="margin:0 0 10px">كل كارت بيوضّح نوع الإضافي: الرقم = عدد الأيام، وتحته عدد الساعات.</div><div class="tiles">${Object.keys(TYPES).filter(k=>S.counts[k]>0).map(k=>`<div class="tile" style="--c:${TYPES[k].c};${S.counts[k]?"":"opacity:.72"}"><span class="te">${TYPES[k].e}</span><div><small>${k}</small><b>${S.counts[k]||0}</b> <span class="un">يوم</span></div><small class="th">${nh(hb[k])} ساعة</small></div>`).join("")||'<div class="note">لا توجد أيام</div>'}</div></div>`;
 }
 function roTable(p){
   let th=0,tm=0;
   const body=p.rows.map((r,i)=>{const t=TYPES[r.type],h=r.h==null?0:+r.h,m=+r.m||0;th+=h;tm+=m;
     return `<tr${t?` style="--c:${t.c}"`:""}><td class="rn">${i+1}</td><td><div class="dt"><span class="dtx">${r.date?r.date.replace(/-/g,"/"):"—"}</span><span class="day">${dname(r.date)}</span></div></td><td class="ty">${t?t.e+" ":""}${r.type||"—"}</td><td class="n"><span class="hb">${r.h==null?"—":nh(h)}</span></td><td class="n col-amt"><span class="amt${m?"":" z"}">${fmt(m)}</span></td></tr>`}).join("");
   return `<div class="tcard2"><table class="tb"><thead><tr><th>#</th><th>اليوم والتاريخ</th><th>نوع الإضافي</th><th>عدد الساعات</th><th class="col-amt">قيمة البدل</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="3">الإجمالي</td><td class="n">${nh(th)}</td><td class="n col-amt">${fmt(tm)}</td></tr></tfoot></table></div>`}
+const PAL=["#20CDBB","#7ca1f2","#e8ad6b","#b08af0","#ea7e7e","#72b38b","#f2a1c4","#e6c84f"];
 function renderArch(){
   $("cnt").textContent=archive.length?"("+archive.length+")":"";
   const A=$("arch");A.innerHTML="";
   if(!archive.length){A.innerHTML='<div class="card empty">الأرشيف فاضي. لما تحفظ فترة هتظهر هنا وتقدر تفتحها في أي وقت.</div>';return}
   archive.slice().reverse().forEach(p=>{
     const d=document.createElement("details");d.className="card arch";const S=summarize(p.rows);
-        d.innerHTML=`<summary><div><h3>${ptitle(p)}</h3><div class="psub">${psub(p)}</div><small style="color:var(--mute)">المرتب ${hideSal?"••••":fmt(+p.salary||0)} · ${nh(S.hours)} ساعة${(!hideSal&&+p.salary>0)?" · "+(p.total/+p.salary*100).toFixed(1)+"% من المرتب":""}</small></div><span class="pill">${fmt(p.total)}</span></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
+        d.style.setProperty("--pc",PAL[archive.indexOf(p)%PAL.length]);const q=pOf(p),pc=(!hideSal&&+p.salary>0)?" · "+(p.total/+p.salary*100).toFixed(1)+"% من المرتب":"";
+        d.innerHTML=`<summary><div class="ahd"><span class="adot"></span><h3>${ptitle(p)}</h3><span class="chev">⌄</span></div><div class="adates">📅 من <b>${dfull(q.from)}</b> إلى <b>${dfull(q.to)}</b></div><div class="astats"><div class="ast"><small>إجمالي المبلغ</small><b>${fmt(p.total)}</b></div><div class="ast"><small>إجمالي الساعات</small><b>${nh(S.hours)}</b></div></div><div class="asal">المرتب ${hideSal?"••••":fmt(+p.salary||0)}${pc}</div></summary><div class="chips" style="margin-top:10px">${chipsHtml(S.counts)}</div>
     ${roTable(p)}
-    <div class="btns" style="margin-top:12px"><button class="btn imp" type="button">${icon("i-img")}إرسال كصورة (الأنسب للواتساب)</button><button class="btn xlp" type="button">${icon("i-share")}إرسال كشيت إكسيل</button><button class="btn ghost rst" type="button">${icon("i-undo")}إرجاع للجدول</button><button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
-    d.querySelector(".imp").onclick=()=>sendImage(p);d.querySelector(".xlp").onclick=()=>sendXlsx([archInfo(p)],fileFor(p));d.querySelector(".rst").onclick=()=>askRestore(p);
+    <div class="btns" style="margin-top:12px"><button class="btn imp" type="button">${icon("i-img")}إرسال كصورة (الأنسب للواتساب)</button><button class="btn xlp" type="button">${icon("i-share")}إرسال كشيت إكسيل</button>${autoArch?"":`<button class="btn ghost rst" type="button">${icon("i-undo")}إرجاع للجدول</button>`}<button class="btn ghost del2" type="button">${icon("i-trash")}حذف الفترة</button></div>`;
+    d.querySelector(".imp").onclick=()=>sendImage(p);d.querySelector(".xlp").onclick=()=>sendXlsx([archInfo(p)],fileFor(p));{const rb=d.querySelector(".rst");if(rb)rb.onclick=()=>askRestore(p)}
     const b=d.querySelector(".del2");let armed=false;
     b.addEventListener("click",()=>{if(!armed){armed=true;b.textContent="اضغط للتأكيد";setTimeout(()=>{armed=false;b.innerHTML=icon("i-trash")+"حذف الفترة"},2500)}else{archive=archive.filter(x=>x.id!==p.id);save();renderArch()}});
     A.appendChild(d);
@@ -590,7 +629,7 @@ $("rf").onchange=e=>{
 $("rno").onclick=()=>{pend=null;$("rcf").classList.add("hide")};
 $("rok").onclick=()=>{
   if(!pend)return;
-  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;autoArch=!!pend.autoArch;vac=pend.vac&&Array.isArray(pend.vac.days)?pend.vac:{g:"",a:21,c:7,days:[]};pend=null;
+  rows=pend.rows;salary=pend.salary||"";archive=pend.archive;autoArch=pend.aa!==false;vac=pend.vac&&Array.isArray(pend.vac.days)?pend.vac:{g:"",a:21,c:7,days:[]};pend=null;
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();renderVac();updLb();updAuto();$("rcf").classList.add("hide");toast("تمت استعادة البيانات");
 };
@@ -764,7 +803,7 @@ async function sendImage(p){
 /* ================= نسخ احتياطي + مزامنة سحابية ================= */
 let bnrOff=false;
 async function doBackup(){
-  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive,vac,autoArch};
+  const data={app:"overtime",version:1,saved:new Date().toISOString(),salary,rows,archive,vac,aa:autoArch};
   const ok=await shareFile(JSON.stringify(data),"overtime-backup-"+ymd(new Date())+".json","application/json","text/plain",true);
   if(ok){lastBackup=ymd(new Date());save();updLb();updBnr()}
 }
@@ -786,7 +825,7 @@ function onSaved(){if(syOn()&&!applying){sy.dirty=true;saveSync();schedPush()}up
 function schedPush(){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(false),2500)}
 const canon=o=>Array.isArray(o)?"["+o.map(canon).join(",")+"]":(o&&typeof o==="object")?"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canon(o[k])).join(",")+"}":JSON.stringify(o);
 const hasData=()=>rows.some(r=>r.date||r.type)||archive.length>0||!!salary||vac.days.length>0;
-const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive,vac,autoArch}));
+const payload=()=>JSON.parse(JSON.stringify({v:1,salary:salary||"",rows:rows.filter(r=>r.date||r.type),archive,vac,aa:autoArch}));
 const fmtT=i=>{try{return new Date(i).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return i}};
 function errAr(d,st){
   const m=String((d&&d.error&&(d.error.message||d.error))||(d&&d.message)||"");
@@ -865,7 +904,7 @@ function setSt(t){syStatus=t;updSync()}
 function applyRemote(remote){
   applying=true;
   const d=remote.data||{};
-  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];autoArch=!!d.autoArch;vac=d.vac&&Array.isArray(d.vac.days)?d.vac:{g:"",a:21,c:7,days:[]};
+  rows=Array.isArray(d.rows)?d.rows:[];salary=d.salary||"";archive=Array.isArray(d.archive)?d.archive:[];autoArch=d.aa!==false;vac=d.vac&&Array.isArray(d.vac.days)?d.vac:{g:"",a:21,c:7,days:[]};
   archive.forEach(p=>p.rows.sort(byDate));
   if(!rows.length)rows.push({date:"",type:""});
   save();$("sal").value=salary;renderList();renderArch();renderVac();
@@ -996,10 +1035,10 @@ function archiveRows(list,sal){
   archive.sort((a,b)=>pOf(a).from.localeCompare(pOf(b).from));return names;
 }
 // salary "done" button
-{const sl=$("sal"),sd=$("saldone");
- sd.addEventListener("pointerdown",e=>e.preventDefault());sd.onclick=()=>{sl.blur();toast("تم حفظ المرتب")};sl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sl.blur()}})}
+{const sl=$("sal"),sd=$("saldone");sl.addEventListener("focus",()=>sd.classList.remove("hide"));sl.addEventListener("blur",()=>setTimeout(()=>sd.classList.add("hide"),200));
+ sd.addEventListener("pointerdown",e=>e.preventDefault());sd.onclick=()=>{sl.blur();sd.classList.add("hide")};sl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sl.blur()}})}
 // ---- auto archive (optional): on the 21st the finished period moves to the archive
-function updAuto(){$("autosw").setAttribute("aria-checked",autoArch?"true":"false");$("autost").textContent=autoArch?"مُفعّل: الفترة بتنتقل للأرشيف تلقائيًا يوم 21 من كل شهر.":"مُعطّل: الفترة بتفضل في الجدول لحد ما تحفظها في الأرشيف بنفسك."}
+function updAuto(){$("close").classList.toggle("hide",autoArch);{const cn=$("closenote");if(cn)cn.textContent=autoArch?"النقل التلقائي شغّال: الفترة بتنتقل للأرشيف لوحدها يوم 21 من كل شهر.":"عند الحفظ تنتقل الأيام للأرشيف وتبدأ فترة جديدة فارغة."}renderArch();$("autosw").setAttribute("aria-checked",autoArch?"true":"false");$("autost").textContent=autoArch?"مُفعّل: الفترة بتنتقل للأرشيف تلقائيًا يوم 21 من كل شهر.":"مُعطّل: الفترة بتفضل في الجدول لحد ما تحفظها في الأرشيف بنفسك."}
 function autoMove(){
   if(!autoArch)return false;
   const cur=periodOf(ymd(new Date())).from,isOld=r=>r.date&&r.type&&periodOf(r.date).from<cur,old=rows.filter(isOld);
@@ -1018,9 +1057,9 @@ const vleft=(y,t)=>{const l=vlim(t);return l===null?null:Math.max(0,l-vin(y,t).l
 function renderVac(){
   const V=$("vac"),gl=vac.g==="none"?"بدون رصيد (من غير حدود)":vac.g?vac.a+" اعتيادية + "+vac.c+" عارضة":"لم يتم اختيار المجموعة";
   let h='<div class="vframe"><div class="vbar"></div><div class="card vin"><div class="vn"><button id="vnx" type="button">▶</button><h3>إجازات سنة '+vy+'</h3><button id="vpv" type="button">◀</button></div>';
-  h+='<div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt bal" style="--c:'+T.c+'" ><span>'+T.e+' '+T.n+'</span>'+(l===null?'<b>'+u+'</b><small>يوم مستخدم</small>':'<b>'+l+'</b><small>يوم متبقي</small><small>استخدمت '+u+' من '+vlim(t)+'</small>')+'</div>'}).join("")+'</div>';
+  h+='<div class="vh">رصيدك السنوي والمتبقي منه</div><div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt bal" style="--c:'+T.c+'"><span>'+T.e+' '+T.n+'</span>'+(l===null?'<b>'+u+'</b><small>المستخدم</small><small>الرصيد: غير محدود</small>':'<b>'+l+'</b><small>المتبقي</small><small>الرصيد: '+vlim(t)+' · المستخدم: '+u+'</small>')+'</div>'}).join("")+'</div>';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span class="note" style="margin:0;font-weight:800;color:var(--ink)">المجموعة: '+gl+'</span></div><button class="btn" id="vgrp" type="button">⚙️ تغيير رصيد الإجازات</button>';
-  h+='<div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#20CDBB" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b></button>'}).join("")+'</div>';
+  h+='<div class="vh">الإجازات المسجّلة (اضغط على نوع لعرض أيامه)</div><div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#20CDBB" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b><small>يوم</small></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b><small>يوم</small></button>'}).join("")+'</div>';
   if(vsel){const L=(vsel==="all"?vin(vy):vin(vy,vsel)).sort((a,b)=>a.d.localeCompare(b.d));h+='<div style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">'+(vsel==="all"?"كل الإجازات":VT[vsel].n)+'</h3>'+(L.length?L.map(x=>'<div class="vd" style="--c:'+VT[x.t].c+'"><span>'+dname(x.d)+" "+dfull(x.d)+(vsel==="all"?" · "+VT[x.t].e+" "+VT[x.t].n:"")+'</span><button data-d="'+x.d+'" type="button" aria-label="حذف">×</button></div>').join(""):'<div class="note">لا توجد أيام.</div>')+'</div>'}
   h+='</div><button class="btn" id="vadd" type="button" style="width:100%"><svg><use href="#i-plus"/></svg>إضافة إجازة</button></div>';
   V.innerHTML=h;
@@ -1064,6 +1103,55 @@ $("sal").value=salary;renderList();renderArch();renderVac();updLb();applySal();u
 applyTheme();applySum();updSync();updBnr();show(1);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(updPst).catch(updPst)}catch(e){updPst()}
 if(syOn()){loadGis().catch(()=>{});syncNow(false)}
 if("serviceWorker" in navigator){const regSW=()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{if(r.active)r.active.postMessage("check")}).catch(()=>{});document.readyState==="complete"?regSW():window.addEventListener("load",regSW)}
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),LK="otg_lock",enc=new TextEncoder(),AWAY=60000;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const getL=()=>{try{return JSON.parse(localStorage.getItem(LK)||"null")}catch(e){return null}};
+const setL=o=>{try{o?localStorage.setItem(LK,JSON.stringify(o)):localStorage.removeItem(LK)}catch(e){}};
+const secure=()=>!!(window.crypto&&crypto.subtle);
+async function hash(pw,salt){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:150000},k,256))}
+async function check(pw,L){return (await hash(pw,ub(L.s)))===L.h}
+async function bioOK(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function bioReg(){const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"حاسبة بدل الوقت الإضافي"},user:{id:rnd(16),name:"user",displayName:"المستخدم"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});return b64(c.rawId)}
+async function bioAuth(id){await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:ub(id),transports:["internal"]}],userVerification:"required",timeout:60000}});return true}
+// ----- lock screen
+let fails=0,until=0,busy=false;
+const msg=t=>{$("lkmsg").textContent=t||""};
+function unlock(){document.documentElement.classList.remove("locked");$("lkpw").value="";msg("");fails=0}
+function lock(){const L=getL();if(!L)return;document.documentElement.classList.add("locked");$("lkpw").value="";msg("");$("lkbio").classList.toggle("hide",!L.bio);if(L.bio)setTimeout(tryBio,300)}
+async function tryBio(){const L=getL();if(!L||!L.bio||busy||document.hidden)return;busy=true;try{await bioAuth(L.bio);unlock()}catch(e){}busy=false}
+async function tryPw(){const L=getL();if(!L)return unlock();
+  if(Date.now()<until)return msg("حاول تاني بعد "+Math.ceil((until-Date.now())/1000)+" ثانية");
+  const pw=$("lkpw").value;if(!pw)return msg("اكتب كلمة المرور");
+  let ok=false;try{ok=await check(pw,L)}catch(e){}
+  if(ok)return unlock();
+  fails++;$("lkpw").value="";if(fails>=5){until=Date.now()+30000;fails=0;msg("محاولات كتير غلط. استنى 30 ثانية.")}else msg("كلمة المرور غلط")}
+$("lkgo").onclick=tryPw;$("lkpw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw()});$("lkbio").onclick=tryBio;
+let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(getL()&&away&&Date.now()-away>AWAY){lock()}});
+if(getL()){$("lkbio").classList.toggle("hide",!getL().bio);if(getL().bio)setTimeout(tryBio,400)}
+// ----- settings sheet
+const err=t=>{const e=$("lkerr");e.textContent=t||"";e.classList.toggle("hide",!t)};
+async function openS(){err("");["lkold","lkp1","lkp2"].forEach(i=>$(i).value="");const L=getL(),can=secure()&&await bioOK();
+  $("lkoldw").classList.toggle("hide",!L);$("lkoff").classList.toggle("hide",!L);$("lkbiow").classList.toggle("hide",!can);$("lkbioc").checked=!!(L&&L.bio);
+  $("lkstate").textContent=L?"القفل مفعّل"+(L.bio?" (كلمة مرور + بصمة).":" (كلمة مرور)."):"القفل مش مفعّل. اختار كلمة مرور، وتقدر تضيف البصمة لو الهاتف بيدعمها.";
+  $("lkp1l").textContent=L?"كلمة مرور جديدة (سيبها فاضية لو مش عايز تغيّرها)":"كلمة مرور جديدة (4 حروف أو أرقام على الأقل)";
+  $("lksave").textContent=L?"حفظ التعديلات":"تفعيل القفل";$("lksheet").classList.remove("hide")}
+$("lockb").onclick=()=>{if(!secure())return toast("القفل محتاج فتح التطبيق من رابط آمن (https)");openS()};
+$("lkclose").onclick=()=>$("lksheet").classList.add("hide");
+$("lksave").onclick=async()=>{err("");const L=getL(),p1=$("lkp1").value,p2=$("lkp2").value;
+  try{
+    if(L&&!(await check($("lkold").value,L)))return err("كلمة المرور الحالية غلط");
+    let h=L&&L.h,s=L&&L.s;
+    if(!L||p1){if(p1.length<4)return err("كلمة المرور لازم تكون 4 حروف أو أرقام على الأقل");if(p1!==p2)return err("كلمة المرور والتأكيد مش متطابقين");const salt=rnd(16);s=b64(salt);h=await hash(p1,salt)}
+    let bio="",note="";
+    if(!$("lkbiow").classList.contains("hide")&&$("lkbioc").checked){bio=L&&L.bio||"";if(!bio){try{bio=await bioReg()}catch(e){note=" (البصمة ما اتفعّلتش)"}}}
+    setL({h,s,bio});$("lksheet").classList.add("hide");toast((L?"تم حفظ التعديلات":"تم تفعيل القفل")+note)
+  }catch(e){err("حصلت مشكلة، حاول تاني")}};
+$("lkoff").onclick=async()=>{err("");const L=getL();if(!L)return;
+  try{if(!(await check($("lkold").value,L)))return err("اكتب كلمة المرور الحالية الأول");setL(null);$("lksheet").classList.add("hide");toast("تم إيقاف القفل")}catch(e){err("حصلت مشكلة، حاول تاني")}};
+})();
 </script>
 </body>
 </html>
