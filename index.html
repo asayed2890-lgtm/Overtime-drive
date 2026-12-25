@@ -391,6 +391,7 @@ body .tab{white-space:nowrap;font-size:clamp(.66rem,3.2vw,.82rem);letter-spacing
 .herohead h1{flex:1 1 100%;white-space:nowrap;min-width:0}
 .herohead h1 svg{flex:none}
 .herohead>div{flex:1 1 100%;justify-content:flex-end}
+#gcus.hide,.tgrid.hide{display:none}
 </style>
 </head>
 <body>
@@ -511,7 +512,7 @@ body .tab{white-space:nowrap;font-size:clamp(.66rem,3.2vw,.82rem);letter-spacing
   </div>
   <div class="btns" style="margin-top:12px" id="lkclosew"><button class="btn ghost cancel" id="lkclose" type="button" style="width:100%">إغلاق</button></div>
 </div></div>
-<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 22</p>
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 23</p>
 <div id="vsheet" class="sheet hide" style="z-index:30" role="dialog"><div class="panel">
   <h2>إضافة إجازة</h2>
   <label for="vdateBtn">التاريخ</label><input id="vdate" type="hidden"><button id="vdateBtn" class="dbig empty" type="button"></button>
@@ -658,7 +659,7 @@ function renderCal(){
   const off=(new Date(cY,cM,1).getDay()+1)%7,dim=new Date(cY,cM+1,0).getDate(),td=ymd(new Date());
   let h="";for(let i=0;i<off;i++)h+="<div></div>";
   for(let d=1;d<=dim;d++){const v=cY+"-"+pad(cM+1)+"-"+pad(d);h+=`<button type="button" class="cd${v===cSel?" sel":""}${v===td?" tod":""}${(off+d-1)%7===6?" fri":""}${cUsed.has(v)?" used":""}" data-v="${v}"${cUsed.has(v)?" disabled":""}>${d}</button>`}
-  $("cdays").innerHTML=h;$("chint").textContent=[cUsed.size?"الأيام الباهتة مسجّلة قبل كده (إضافي أو إجازة أو أرشيف) ومش ممكن تتختار.":"",""].filter(Boolean).join(" ");
+  $("cdays").innerHTML=h;$("chint").textContent=[cUsed.size?"الأيام الباهتة مسجّلة قبل كده (إضافي أو إجازة أو أرشيف) ومش ممكن تختارها.":"",""].filter(Boolean).join(" ");
   $("cdays").querySelectorAll(".cd").forEach(b=>b.onclick=()=>pickDay(b.dataset.v));
 }
 function pickDay(v){$("cal").classList.add("hide");if(cCb)cCb(v)}
