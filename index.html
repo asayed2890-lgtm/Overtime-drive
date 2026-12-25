@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>try{var _f=localStorage.getItem("otg_fs");if(_f)document.documentElement.style.setProperty("--fs",_f)}catch(e){}</script>
 <script>try{if(localStorage.getItem("otg_lock"))document.documentElement.classList.add("locked")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -367,6 +368,24 @@ details.arch summary{display:block}
 .pin::placeholder{letter-spacing:0;font-size:.95rem;font-weight:600}
 .pwf .eyp{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.25rem;cursor:pointer;padding:6px;line-height:1}
 .lockscr .pwf{max-width:320px}
+
+/* ===== v19 ===== */
+html{font-size:calc(16px*var(--fs,1))}
+#vsheet .btn.ghost,#gsheet .btn.ghost{background:#dc2626;color:#fff;border:1px solid #b91c1c;box-shadow:none;font-weight:900}
+.vframe button.vt{display:flex;flex-direction:column;gap:0;padding:6px 10px}
+.vframe button.vt .nr{display:flex;align-items:baseline;gap:5px}
+.vframe button.vt b{font-size:1.75rem;line-height:1.05}
+.vframe button.vt small{font-size:.85rem;font-weight:800;opacity:1}
+body .tab{white-space:nowrap;font-size:clamp(.66rem,3.2vw,.82rem);letter-spacing:0;padding-inline:2px}
+.tabs{overflow:hidden}
+.vd{gap:8px;padding:7px 10px}
+.vd span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.72rem,3.5vw,.92rem)}
+.vd button{flex:none;width:32px;height:32px;font-size:1.3rem}
+.herohead .thmb{flex:none;width:40px;height:40px}
+.herohead>div{gap:6px!important}
+.fsprev{margin:10px 0;padding:14px;border-radius:14px;background:var(--soft);font-weight:800;text-align:center;color:var(--ink)}
+.fsrow{display:flex;align-items:center;gap:10px}.fsrow .btn{flex:none;width:52px;padding:10px 0;font-size:1.1rem}.fsrow input[type=range]{flex:1;accent-color:var(--tq,#20CDBB)}
+.fsval{text-align:center;font-weight:900;margin-top:6px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -391,7 +410,7 @@ details.arch summary{display:block}
 </defs></svg>
 <div class="wrap">
   <div class="hero">
-    <div class="herohead"><h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1><div style="display:flex;gap:8px"><button id="lockb" class="thmb" type="button" aria-label="قفل التطبيق" style="font-size:1.05rem">🔒</button><button id="thm" class="thmb" type="button" aria-label="تبديل المظهر"></button></div></div>
+    <div class="herohead"><h1><svg><use href="#i-clock"/></svg>حاسبة بدل الوقت الإضافي</h1><div style="display:flex;gap:8px"><button id="fsb" class="thmb" type="button" aria-label="حجم الخط" style="font-size:.95rem;font-weight:900">Aa</button><button id="lockb" class="thmb" type="button" aria-label="قفل التطبيق" style="font-size:1.05rem">🔒</button><button id="thm" class="thmb" type="button" aria-label="تبديل المظهر"></button></div></div>
     <div class="hrow"><div><div class="sub">إجمالي الساعات</div><div class="big" id="htotal">0</div></div><div><div class="sub">إجمالي المبلغ</div><div class="big" id="total">0.00</div></div></div>
     <div class="pctline" id="pct"></div>
   </div>
@@ -462,6 +481,13 @@ details.arch summary{display:block}
   <div class="note" id="chint" style="margin:8px 0 0"></div>
   <div class="btns" style="margin-top:12px"><button class="btn ghost cancel" id="cclose" type="button" style="width:100%">إلغاء</button></div>
 </div></div>
+<div id="fssheet" class="sheet hide" style="z-index:60" role="dialog"><div class="panel">
+  <h2>حجم الخط</h2>
+  <div class="fsprev">مثال: 3 ساعات إضافي = 450 جنيه</div>
+  <div class="fsrow"><button class="btn ghost" id="fsm" type="button" aria-label="تصغير">أ−</button><input id="fsr" type="range" min="80" max="150" step="5" aria-label="حجم الخط"><button class="btn ghost" id="fsp" type="button" aria-label="تكبير">أ+</button></div>
+  <div class="fsval" id="fsval"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn ghost" id="fsreset" type="button">الافتراضي</button><button class="btn" id="fsdone" type="button">تم</button></div>
+</div></div>
 <div id="lockscr" class="lockscr" role="dialog" aria-label="التطبيق مقفول"><div class="lkico">🔒</div><h2>التطبيق مقفول</h2><div class="pwf"><input id="lkpw" class="pin" type="password" dir="ltr" lang="en" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="كلمة المرور" enterkeyhint="go"></div><div id="lkmsg" class="lkmsg"></div><button class="btn" id="lkgo" type="button">فتح</button><button class="btn ghost hide" id="lkbio" type="button">🔐 فتح بالبصمة</button><p class="lknote">لو نسيت كلمة المرور لازم تمسح بيانات الموقع من المتصفح، وده هيمسح كل بيانات التطبيق اللي مش محفوظة في نسخة احتياطية.</p></div>
 <div id="lksheet" class="sheet hide" style="z-index:60" role="dialog"><div class="panel lkpanel">
   <div class="lkhead"><div class="lkbadge">🔒</div><div><h2>قفل التطبيق</h2><div id="lkstate" class="lkst"></div></div></div>
@@ -480,7 +506,7 @@ details.arch summary{display:block}
   </div>
   <div class="btns" style="margin-top:12px" id="lkclosew"><button class="btn ghost cancel" id="lkclose" type="button" style="width:100%">إغلاق</button></div>
 </div></div>
-<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 18</p>
+<p class="note" style="text-align:center;margin:16px 0 90px">الإصدار 20</p>
 <div id="vsheet" class="sheet hide" style="z-index:30" role="dialog"><div class="panel">
   <h2>إضافة إجازة</h2>
   <label for="vdateBtn">التاريخ</label><input id="vdate" type="hidden"><button id="vdateBtn" class="dbig empty" type="button"></button>
@@ -580,9 +606,10 @@ const addDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);re
 let nt="";
 function pickType(k){nt=k;document.querySelectorAll(".tb2").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("hwrap").classList.toggle("hide",k!=="اخرى");if(k==="اخرى")setTimeout(()=>$("hrsIn").focus(),50)}
 function updDn(){$("newDay").textContent=dname($("newDate").value)}
+function defDate(){const t=ymd(new Date());return(allDates().has(t)||vac.days.some(x=>x.d===t))?"":t}
 function setND(v){clearErr();$("newDate").value=v;$("newDateBtn").innerHTML=icon("i-cal")+(v?v.replace(/-/g,"/"):"اضغط لاختيار التاريخ");$("newDateBtn").classList.toggle("empty",!v);updDn()}
 function openSheet(){
-  clearErr();setND("");pickType("");$("hrsIn").value="";
+  clearErr();setND(defDate());pickType("");$("hrsIn").value="";
   $("sheet").classList.remove("hide");
 }
 function closeSheet(){$("sheet").classList.add("hide")}
@@ -609,7 +636,7 @@ function addEntry(keep){
   if(!autoArch||nk===P){rows.push(e);save();renderList()}
   else{const nm=archiveRows([e],salary);save();renderArch();note=["اتضاف للأرشيف","اليوم ده يخص «"+nm[0]+"» المحفوظة في الأرشيف، فاتضاف لها مباشرة."]}
   if(note)setTimeout(()=>ask(note[0],note[1],[{label:"تمام"}]),350)
-  if(keep){setND("");pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
+  if(keep){setND(defDate());pickType("");$("hrsIn").value="";toast("تمت الإضافة")}
   else{closeSheet();toast("تمت الإضافة")}
 }
 Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="tb2";b.dataset.k=k;b.style.setProperty("--c",TYPES[k].c);b.textContent=TYPES[k].e+" "+k;b.onclick=()=>pickType(k);$("types").appendChild(b)});
@@ -1088,7 +1115,7 @@ $("autosw").onclick=()=>{autoArch=!autoArch;save();updAuto();if(autoArch&&!autoM
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoMove()});setInterval(autoMove,3600000);
 // ---- vacations
 const vnm=t=>t==="perm"?VT.perm.n:"إجازة "+VT[t].n;
-const VT={ann:{n:"اعتيادية",e:"🌴",c:"#72b38b",b:1},cas:{n:"عارضة",e:"⚡",c:"#e8ad6b",b:1},sick:{n:"مرضي",e:"🩺",c:"#ea7e7e"},perm:{n:"إجازة بإذن",e:"📝",c:"#7ca1f2"},abs:{n:"غياب",e:"⛔",c:"#a2acb8"}};
+const VT={ann:{n:"اعتيادية",e:"🌴",c:"#72b38b",b:1},cas:{n:"عارضة",e:"⚡",c:"#e8ad6b",b:1},sick:{n:"مرضي",e:"🩺",c:"#4fc1d6"},perm:{n:"إجازة بإذن",e:"📝",c:"#7ca1f2"},abs:{n:"غياب",e:"⛔",c:"#a2acb8"}};
 let vy=new Date().getFullYear(),vsel="",vtp="";
 const vin=(y,t)=>vac.days.filter(x=>x.d.slice(0,4)==String(y)&&(!t||x.t===t));
 const vlim=t=>(!VT[t].b||!vac.g||vac.g==="none")?null:+(t==="ann"?vac.a:vac.c)||0;
@@ -1098,7 +1125,10 @@ function renderVac(){
   let h='<div class="vframe"><div class="vbar"></div><div class="card vin"><div class="vn"><button id="vnx" type="button">▶</button><h3>إجازات سنة '+vy+'</h3><button id="vpv" type="button">◀</button></div>';
   h+='<div class="vh">الرصيد المتبقي</div><div class="tgrid">'+["ann","cas"].map(t=>{const T=VT[t],l=vleft(vy,t),u=vin(vy,t).length;return '<div class="vt bal" style="--c:'+T.c+'"><span>'+T.e+' '+T.n+'</span>'+(l===null?'<div class="bl"><b>'+u+'</b><i>يوم مستخدم</i></div>':'<div class="bl"><b>'+l+'</b><i>يوم متبقي</i></div><div class="bu">مستخدم '+u+'</div>')+'</div>'}).join("")+'</div>';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span class="note" style="margin:0;font-weight:800;color:var(--ink)">المجموعة: '+gl+'</span></div><button class="btn" id="vgrp" type="button">⚙️ تغيير رصيد الإجازات</button>';
-  h+='<div class="vh">الإجازات المسجّلة</div><div class="tgrid"><button class="vt'+(vsel==="all"?" sel":"")+'" data-t="all" style="--c:#20CDBB" type="button"><span>📅 الإجمالي</span><b>'+vin(vy).length+'</b><small>يوم</small></button>'+Object.keys(VT).map(t=>{const T=VT[t];return '<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+T.c+'" type="button"><span>'+T.e+' '+T.n+'</span><b>'+vin(vy,t).length+'</b><small>يوم</small></button>'}).join("")+'</div>';
+  if(vsel&&!(vsel==="all"?vin(vy).length:vin(vy,vsel).length))vsel="";
+  {const card=(t,c,ti,n)=>n?'<button class="vt'+(vsel===t?" sel":"")+'" data-t="'+t+'" style="--c:'+c+'" type="button"><span>'+ti+'</span><div class="nr"><b>'+n+'</b><small>يوم</small></div></button>':"";
+   const cs=card("all","#20CDBB","📅 الإجمالي",vin(vy).length)+Object.keys(VT).map(t=>card(t,VT[t].c,VT[t].e+" "+VT[t].n,vin(vy,t).length)).join("");
+   h+='<div class="vh">الإجازات المسجّلة</div>'+(cs?'<div class="tgrid">'+cs+'</div>':'<div class="note">لا توجد إجازات مسجّلة في '+vy+'.</div>')}
   if(vsel){const L=(vsel==="all"?vin(vy):vin(vy,vsel)).sort((a,b)=>a.d.localeCompare(b.d));h+='<div style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">'+(vsel==="all"?"كل الإجازات":VT[vsel].n)+'</h3>'+(L.length?L.map(x=>'<div class="vd" style="--c:'+VT[x.t].c+'"><span>'+dname(x.d)+" "+dfull(x.d)+(vsel==="all"?" · "+VT[x.t].e+" "+VT[x.t].n:"")+'</span><button data-d="'+x.d+'" type="button" aria-label="حذف">×</button></div>').join(""):'<div class="note">لا توجد أيام.</div>')+'</div>'}
   h+='</div><button class="btn" id="vadd" type="button" style="width:100%"><svg><use href="#i-plus"/></svg>إضافة إجازة</button></div>';
   V.innerHTML=h;
@@ -1203,6 +1233,16 @@ $("lksave").onclick=async()=>{err("");const L=getL();
     else if(mode==="bio"){if(L.bio){setL({...L,bio:""});toast("تم إيقاف البصمة")}else{let id="";try{id=await bioReg()}catch(e){}if(!id)return err("تعذّر تفعيل البصمة على الجهاز ده");setL({...L,bio:id});toast("تم تفعيل البصمة")}$("lksheet").classList.add("hide")}
     else if(mode==="off"){setL(null);$("lksheet").classList.add("hide");toast("تم إيقاف القفل")}
   }catch(e){err("حصلت مشكلة، حاول تاني")}};
+})();
+</script>
+<script>
+(()=>{const $=i=>document.getElementById(i),r=document.documentElement;
+const get=()=>parseFloat(r.style.getPropertyValue("--fs"))||1;
+function set(v,sv){v=Math.min(1.5,Math.max(.8,Math.round(v*20)/20));r.style.setProperty("--fs",v);$("fsr").value=Math.round(v*100);$("fsval").textContent=Math.round(v*100)+"%";if(sv)try{localStorage.setItem("otg_fs",String(v))}catch(e){}}
+$("fsb").onclick=()=>{set(get());$("fssheet").classList.remove("hide")};
+$("fsr").oninput=e=>set(e.target.value/100,true);
+$("fsm").onclick=()=>set(get()-.05,true);$("fsp").onclick=()=>set(get()+.05,true);
+$("fsreset").onclick=()=>set(1,true);$("fsdone").onclick=()=>$("fssheet").classList.add("hide");
 })();
 </script>
 </body>
